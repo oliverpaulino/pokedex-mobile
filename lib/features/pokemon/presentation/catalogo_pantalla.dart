@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_orden.dart';
 import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_detalle_pantalla.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
@@ -157,6 +158,15 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
 
           return Card(
             child: ListTile(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => PokemonDetallePantalla(
+                      pokemonId: pokemon.id,
+                    ),
+                  ),
+                );
+              },
               leading: SizedBox(
                 width: 60,
                 height: 60,
@@ -195,6 +205,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                 ],
               ),
             ),
+
           );
         },
       );
