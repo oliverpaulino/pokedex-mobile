@@ -28,6 +28,7 @@ class Pokemon {
   final int number;
   final String name;
   final String? imageUrl;
+  final String? spriteUrl;
   final List<PokemonType> types;
   final PokemonBaseStats? baseStats;
   final int? speciesId;
@@ -40,6 +41,7 @@ class Pokemon {
     required this.name,
     required this.types,
     this.imageUrl,
+    this.spriteUrl,
     this.baseStats,
     this.speciesId,
     this.speciesName,

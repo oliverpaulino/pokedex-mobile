@@ -1,21 +1,186 @@
 
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/features/pokemon/domain/entities.dart';
 
+import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
+import '../domain/failures.dart';
 import 'pokemon_detail_provider.dart';
 
-class PokemonDetallePantalla extends ConsumerWidget {
+class PokemonDetallePantalla extends ConsumerStatefulWidget {
   final int pokemonId;
+  final Pokemon? pokemonLocal;
 
   const PokemonDetallePantalla({
     super.key,
     required this.pokemonId,
+    this.pokemonLocal,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final detalle = ref.watch(pokemonDetailProvider(pokemonId));
+  ConsumerState<PokemonDetallePantalla> createState() =>
+      _PokemonDetallePantallaState();
+}
+
+class _PokemonDetallePantallaState
+    extends ConsumerState<PokemonDetallePantalla> {
+
+  bool _actualizando = false;
+  String? _errorActualizacion;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Actualizar el detalle sin bloquear la pantalla.
+    unawaited(
+      Future<void>.microtask(_actualizarDetalle),
+    );
+  }
+
+  Future<void> _actualizarDetalle() async {
+    // Evitar solicitudes duplicadas desde esta pantalla.
+    if (!mounted || _actualizando) return;
+
+    setState(() {
+      _actualizando = true;
+      _errorActualizacion = null;
+    });
+
+    try {
+      // Consultar GraphQL y guardar los datos en SQLite.
+      await ref
+          .read(pokemonDetailRepositoryProvider)
+          .refreshDetail(widget.pokemonId);
+
+    } on AppFailure catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorActualizacion = error.message;
+      });
+
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorActualizacion = 'No se pudo actualizar el Pokémon';
+      });
+
+    } finally {
+      // Finalizar la actualización, incluso si ocurrió un error.
+      if (mounted) {
+        setState(() {
+          _actualizando = false;
+        });
+      }
+    }
+  }
+
+  Widget _placeholder() {
+    return const Icon(
+      Icons.catching_pokemon,
+      size: 100,
+      color: Colors.grey,
+    );
+  }
+
+  Widget _mostrarSprite(String? spriteUrl) {
+    if (spriteUrl == null || spriteUrl.isEmpty) {
+      return _placeholder();
+    }
+
+    return CachedNetworkImage(
+      imageUrl: spriteUrl,
+      fit: BoxFit.contain,
+      placeholder: (context, url) => _placeholder(),
+      errorWidget: (context, url, error) => _placeholder(),
+    );
+  }
+
+
+  Widget _mostrarImagen(
+      String? imageUrl,
+      String? spriteUrl,
+      ) {
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return _mostrarSprite(spriteUrl);
+    }
+
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      fit: BoxFit.contain,
+      placeholder: (context, url) => _placeholder(),
+      errorWidget: (context, url, error) {
+        return _mostrarSprite(
+          spriteUrl == imageUrl ? null : spriteUrl,
+        );
+      },
+    );
+  }
+
+
+
+  Widget _mostrarIdentidad(
+      String nombre,
+      int numero,
+      List<PokemonType> tipos, {
+        String? imageUrl,
+        String? spriteUrl,
+      }) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (_actualizando)
+          const LinearProgressIndicator(),
+
+        if (_errorActualizacion != null) ...[
+          Text(_errorActualizacion!),
+          TextButton(
+            onPressed: _actualizarDetalle,
+            child: const Text('Reintentar'),
+          ),
+        ],
+
+        SizedBox(
+          height: 220,
+          child: _mostrarImagen(imageUrl, spriteUrl),
+        ),
+
+        Text(
+          nombre,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        Text('#${numero.toString().padLeft(4, '0')}'),
+
+        Wrap(
+          spacing: 8,
+          children: tipos.map((tipo) {
+            return Chip(
+              label: Text(tipo.name),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    // Observar los datos locales del Pokémon.
+    final detalle = ref.watch(
+      pokemonDetailProvider(widget.pokemonId),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -30,45 +195,102 @@ class PokemonDetallePantalla extends ConsumerWidget {
           ),
         ),
       ),
+
       body: detalle.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        error: (error, stackTrace) => const Center(
-          child: Text('No se pudo cargar el Pokémon'),
-        ),
-        data: (pokemon) {
-          if (pokemon == null) {
-            return const Center(
-              child: Text('Pokémon no descargado'),
+        loading: () {
+          final local = widget.pokemonLocal;
+
+          if (local != null) {
+            return _mostrarIdentidad(
+              local.name,
+              local.number,
+              local.types,
+              imageUrl: local.imageUrl,
+              spriteUrl: local.spriteUrl,
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                pokemon.name,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+
+        error: (error, stackTrace) {
+          debugPrint('Error leyendo detalle local: $error');
+
+          final local = widget.pokemonLocal;
+
+          if (local != null) {
+            return _mostrarIdentidad(
+              local.name,
+              local.number,
+              local.types,
+              imageUrl: local.imageUrl,
+              spriteUrl: local.spriteUrl,
+            );
+          }
+
+          return Center(
+            child: ElevatedButton(
+              onPressed: () {
+                ref.invalidate(
+                  pokemonDetailProvider(widget.pokemonId),
+                );
+                _actualizarDetalle();
+              },
+              child: const Text('Reintentar'),
+            ),
+          );
+        },
+
+        data: (pokemon) {
+          if (pokemon != null) {
+            return _mostrarIdentidad(
+              pokemon.name,
+              pokemon.number,
+              pokemon.types,
+              imageUrl: pokemon.imageUrl,
+              spriteUrl: pokemon.spriteUrl,
+            );
+          }
+
+          final local = widget.pokemonLocal;
+
+          if (local != null) {
+            return _mostrarIdentidad(
+              local.name,
+              local.number,
+              local.types,
+              imageUrl: local.imageUrl,
+              spriteUrl: local.spriteUrl,
+            );
+          }
+
+          if (_actualizando || _errorActualizacion == null) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Pokémon no disponible entre los datos descargados',
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              Text(
-                '#${pokemon.number.toString().padLeft(4, '0')}',
-              ),
-              Wrap(
-                spacing: 8,
-                children: pokemon.types.map((tipo) {
-                  return Chip(
-                    label: Text(tipo.name),
-                  );
-                }).toList(),
-              ),
-            ],
+                Text(_errorActualizacion!),
+                ElevatedButton(
+                  onPressed: _actualizarDetalle,
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            ),
           );
         },
       ),
+
     );
   }
 }

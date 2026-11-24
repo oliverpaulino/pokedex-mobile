@@ -14,6 +14,7 @@ class PokemonMapper {
       number: dto.id,
       name: dto.name,
       imageUrl: dto.preferredImageUrl,
+      spriteUrl: dto.frontUrl,
       types: dto.types
           .map(
             (type) => PokemonType(

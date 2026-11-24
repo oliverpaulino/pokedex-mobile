@@ -37,6 +37,70 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
     });
   }
 
+
+  Future<void> _abrirPokemonPorId() async {
+    String texto = '';
+    final formulario = GlobalKey<FormState>();
+
+    final id = await showDialog<int>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Abrir Pokémon por ID'),
+          content: Form(
+            key: formulario,
+            child: TextFormField(
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'ID del Pokémon',
+              ),
+              onChanged: (valor) {
+                texto = valor;
+              },
+              validator: (valor) {
+                final numero = int.tryParse(valor ?? '');
+
+                if (numero == null || numero <= 0) {
+                  return 'Introduce un ID válido';
+                }
+
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (formulario.currentState!.validate()) {
+                  Navigator.pop(
+                    context,
+                    int.parse(texto),
+                  );
+                }
+              },
+              child: const Text('Abrir'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || id == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PokemonDetallePantalla(
+          pokemonId: id,
+        ),
+      ),
+    );
+  }
+
+
   Future<void> _restaurarPreferencias() async {
     try {
       // Recuperar los valores guardados desde SQLite.
@@ -163,6 +227,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                   MaterialPageRoute(
                     builder: (_) => PokemonDetallePantalla(
                       pokemonId: pokemon.id,
+                      pokemonLocal: pokemon,
                     ),
                   ),
                 );
@@ -216,6 +281,13 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
         title: const Text('Pokédex'),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Abrir Pokémon por ID',
+            icon: const Icon(Icons.tag),
+            onPressed: _abrirPokemonPorId,
+          ),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(64),
           child: Padding(
@@ -224,6 +296,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
               vertical: 6,
             ),
             child: IndicadorConectividad(),
+
           ),
         ),
       ),

@@ -63,6 +63,7 @@ class PokemonLocalRepository implements PokemonRepository {
           number: fila.read<int>('number'),
           name: fila.read<String>('name'),
           imageUrl: fila.readNullable<String>('image_url'),
+          spriteUrl: fila.readNullable<String>('sprite_url'),
           types: tipos[id]!,
         ),
       );
@@ -89,6 +90,7 @@ class PokemonLocalRepository implements PokemonRepository {
       p.national_dex_number AS number,
       p.name,
       p.image_url,
+      p.sprite_url,
       t.id AS type_id,
       t.name AS type_name
     FROM pokemon p
@@ -239,6 +241,9 @@ class PokemonLocalRepository implements PokemonRepository {
                 nationalDexNumber: pokemon.number,
                 name: pokemon.name,
                 imageUrl: Value(pokemon.imageUrl),
+                spriteUrl: pokemon.spriteUrl != null
+                    ? Value(pokemon.spriteUrl)
+                    : const Value.absent(),
                 speciesId: speciesId != null &&
                     speciesName != null &&
                     speciesName.isNotEmpty
