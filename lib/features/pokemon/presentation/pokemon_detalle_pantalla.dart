@@ -5,6 +5,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/features/pokemon/domain/entities.dart';
+import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_stats_widget.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
@@ -131,6 +134,8 @@ class _PokemonDetallePantallaState
       List<PokemonType> tipos, {
         String? imageUrl,
         String? spriteUrl,
+        PokemonDetailStats? stats,
+        List<PokemonAbility> abilities = const [],
       }) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -169,11 +174,31 @@ class _PokemonDetallePantallaState
             );
           }).toList(),
         ),
+
+
+// Estadísticas base.
+        const SizedBox(height: 24),
+
+        if (stats != null)
+          PokemonStatsWidget(stats: stats)
+        else if (_actualizando)
+          const Text('Cargando estadísticas...')
+        else
+          const Text('Estadísticas no disponibles'),
+
+// Habilidades.
+        const SizedBox(height: 24),
+
+        if (abilities.isEmpty && _actualizando)
+          const Text('Cargando habilidades...')
+        else
+          PokemonAbilitiesWidget(abilities: abilities),
+
+
+
       ],
     );
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -230,6 +255,7 @@ class _PokemonDetallePantallaState
             );
           }
 
+
           return Center(
             child: ElevatedButton(
               onPressed: () {
@@ -251,6 +277,8 @@ class _PokemonDetallePantallaState
               pokemon.types,
               imageUrl: pokemon.imageUrl,
               spriteUrl: pokemon.spriteUrl,
+              stats: pokemon.stats,
+              abilities: pokemon.abilities,
             );
           }
 
@@ -263,6 +291,7 @@ class _PokemonDetallePantallaState
               local.types,
               imageUrl: local.imageUrl,
               spriteUrl: local.spriteUrl,
+
             );
           }
 
@@ -290,6 +319,7 @@ class _PokemonDetallePantallaState
           );
         },
       ),
+
 
     );
   }

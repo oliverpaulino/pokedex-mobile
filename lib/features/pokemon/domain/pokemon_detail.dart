@@ -75,6 +75,14 @@ class PokemonDetailStats {
     required this.specialDefense,
     required this.speed,
   });
+
+  int get total =>
+      hp +
+          attack +
+          defense +
+          specialAttack +
+          specialDefense +
+          speed;
 }
 
 class PokemonAbility {

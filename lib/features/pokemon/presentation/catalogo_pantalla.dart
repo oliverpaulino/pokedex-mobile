@@ -311,7 +311,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
             child: TextField(
               controller: _busquedaController,
               decoration: const InputDecoration(
-                hintText: 'Buscar Pokémon',
+                hintText: 'Buscar por nombre o número',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
