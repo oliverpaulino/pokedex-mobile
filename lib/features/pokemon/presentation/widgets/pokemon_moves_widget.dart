@@ -16,85 +16,41 @@ class PokemonMovesWidget extends StatefulWidget {
       _PokemonMovesWidgetState();
 }
 
-class _PokemonMovesWidgetState
-    extends State<PokemonMovesWidget> {
-
-  String? _versionSeleccionada;
-
-  // Metodo seleccionado por defecto.
-  String _metodoSeleccionado = 'level-up';
-
-  String _ordenSeleccionado = 'nivel';
-
-  // Traducciones de los grupos de versiones.
-  String _nombreVersion(String version) {
-    return switch (version) {
-      'scarlet-violet' => 'Scarlet / Violet',
-      'sword-shield' => 'Sword / Shield',
-      'legends-arceus' => 'Legends Arceus',
-      'lets-go-pikachu-lets-go-eevee' =>
-      "Let's Go Pikachu / Eevee",
-      _ => version.replaceAll('-', ' '),
-    };
-  }
+class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
+  String? _version;
+  String _metodo = 'level-up';
+  String _orden = 'nivel';
 
   @override
   Widget build(BuildContext context) {
-
-    // Obtener las versiones disponibles sin duplicados.
+    // Obtener las versiones disponibles sin repetir.
     final versiones = widget.moves
-        .map((movimiento) => movimiento.versionGroup)
+        .map((m) => m.versionGroup)
         .toSet()
-        .toList()
-      ..sort();
-
-    if (versiones.isEmpty) {
-      return const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Movimientos',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 12),
-          Text('No hay movimientos disponibles localmente'),
-        ],
-      );
-    }
-
-    // Elegir una version que realmente este disponible.
-    final versionActual =
-    versiones.contains(_versionSeleccionada)
-        ? _versionSeleccionada!
-        : versiones.contains('scarlet-violet')
-        ? 'scarlet-violet'
-        : versiones.first;
-
-    // Filtrar por version y metodo de aprendizaje.
-    final movimientosFiltrados = widget.moves
-        .where((movimiento) {
-      return movimiento.versionGroup == versionActual &&
-          movimiento.learnMethod == _metodoSeleccionado;
-    })
         .toList();
 
-    // Ordenar los movimientos.
-    movimientosFiltrados.sort((a, b) {
-      if (_ordenSeleccionado == 'nombre') {
-        return a.name.compareTo(b.name);
+    if (versiones.isEmpty) {
+      return const Text('Movimientos no disponibles');
+    }
+
+    // Seleccionar una version disponible.
+    final versionActual = versiones.contains(_version)
+        ? _version!
+        : versiones.first;
+
+    // Filtrar por version y metodo.
+    final movimientos = widget.moves.where((m) {
+      return m.versionGroup == versionActual &&
+          m.learnMethod == _metodo;
+    }).toList();
+
+    // Ordenar por nivel o nombre.
+    movimientos.sort((a, b) {
+      if (_orden == 'nivel') {
+        return a.levelLearned.compareTo(b.levelLearned);
       }
 
-      final resultado =
-      a.levelLearned.compareTo(b.levelLearned);
-
-      if (resultado == 0) {
-        return a.name.compareTo(b.name);
-      }
-
-      return resultado;
+      return a.name.compareTo(b.name);
     });
 
     return Column(
@@ -108,40 +64,26 @@ class _PokemonMovesWidgetState
           ),
         ),
 
-        const SizedBox(height: 16),
-
-        // Selector del grupo de versiones.
-        const Text('Grupo de versiones'),
-
+        // Filtro por version.
         DropdownButton<String>(
           isExpanded: true,
           value: versionActual,
-          items: versiones.map((version) {
+          items: versiones.map((v) {
             return DropdownMenuItem(
-              value: version,
-              child: Text(
-                _nombreVersion(version),
-                overflow: TextOverflow.ellipsis,
-              ),
+              value: v,
+              child: Text(v),
             );
           }).toList(),
           onChanged: (valor) {
-            if (valor != null) {
-              setState(() {
-                _versionSeleccionada = valor;
-              });
-            }
+            setState(() {
+              _version = valor;
+            });
           },
         ),
 
-        const SizedBox(height: 12),
-
-        // Selector del metodo de aprendizaje.
-        const Text('Método de aprendizaje'),
-
+        // Filtro por metodo.
         DropdownButton<String>(
-          isExpanded: true,
-          value: _metodoSeleccionado,
+          value: _metodo,
           items: const [
             DropdownMenuItem(
               value: 'level-up',
@@ -161,76 +103,63 @@ class _PokemonMovesWidgetState
             ),
           ],
           onChanged: (valor) {
-            if (valor != null) {
-              setState(() {
-                _metodoSeleccionado = valor;
-              });
-            }
+            setState(() {
+              _metodo = valor!;
+            });
           },
         ),
 
-        const SizedBox(height: 12),
-
-        // Selector del criterio de ordenacion.
-        const Text('Ordenar por'),
-
+        // Ordenacion.
         DropdownButton<String>(
-          isExpanded: true,
-          value: _ordenSeleccionado,
+          value: _orden,
           items: const [
             DropdownMenuItem(
               value: 'nivel',
-              child: Text('Nivel'),
+              child: Text('Ordenar por nivel'),
             ),
             DropdownMenuItem(
               value: 'nombre',
-              child: Text('Nombre'),
+              child: Text('Ordenar por nombre'),
             ),
           ],
           onChanged: (valor) {
-            if (valor != null) {
-              setState(() {
-                _ordenSeleccionado = valor;
-              });
-            }
+            setState(() {
+              _orden = valor!;
+            });
           },
         ),
 
-        const SizedBox(height: 12),
+        Text('${movimientos.length} movimientos'),
 
-        Text(
-          '${movimientosFiltrados.length} movimientos',
+        const Divider(),
+
+        // Encabezado de la tabla.
+        const Row(
+          children: [
+            Expanded(child: Text('Movimiento')),
+            Text('Nivel'),
+          ],
         ),
 
         const Divider(),
 
-        if (movimientosFiltrados.isEmpty)
-          const Text(
-            'No hay movimientos para esta versión y método',
-          )
+        if (movimientos.isEmpty)
+          const Text('No hay movimientos para este filtro')
         else
           SizedBox(
-            height: 320,
+            height: 300,
             child: ListView.builder(
               primary: false,
-              itemCount: movimientosFiltrados.length,
+              itemCount: movimientos.length,
               itemBuilder: (context, index) {
-                final movimiento =
-                movimientosFiltrados[index];
+                final m = movimientos[index];
 
-                return Card(
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.bolt,
-                    ),
-                    title: Text(
-                      movimiento.name.replaceAll('-', ' '),
-                    ),
-                    subtitle: Text(
-                      movimiento.learnMethod == 'level-up'
-                          ? 'Nivel ${movimiento.levelLearned}'
-                          : 'Método: ${movimiento.learnMethod}',
-                    ),
+                return ListTile(
+                  title: Text(m.name),
+                  trailing: Text(
+                    _metodo == 'level-up'
+                        ? '${m.levelLearned}'
+                        : '-',
                   ),
                 );
               },

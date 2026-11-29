@@ -3,7 +3,6 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 import 'package:pokedex/graphql/__generated__/serializers.gql.dart' as _i1;
@@ -19,7 +18,6 @@ abstract class GPokemonDetailVars
       _$GPokemonDetailVars;
 
   int get id;
-  BuiltList<String> get versionGroups;
   static Serializer<GPokemonDetailVars> get serializer =>
       _$gPokemonDetailVarsSerializer;
 

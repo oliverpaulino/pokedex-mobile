@@ -23,10 +23,6 @@ class _$GPokemonDetailVarsSerializer
     final result = <Object?>[
       'id',
       serializers.serialize(object.id, specifiedType: const FullType(int)),
-      'versionGroups',
-      serializers.serialize(object.versionGroups,
-          specifiedType:
-              const FullType(BuiltList, const [const FullType(String)])),
     ];
 
     return result;
@@ -48,12 +44,6 @@ class _$GPokemonDetailVarsSerializer
           result.id = serializers.deserialize(value,
               specifiedType: const FullType(int))! as int;
           break;
-        case 'versionGroups':
-          result.versionGroups.replace(serializers.deserialize(value,
-                  specifiedType: const FullType(
-                      BuiltList, const [const FullType(String)]))!
-              as BuiltList<Object?>);
-          break;
       }
     }
 
@@ -64,15 +54,12 @@ class _$GPokemonDetailVarsSerializer
 class _$GPokemonDetailVars extends GPokemonDetailVars {
   @override
   final int id;
-  @override
-  final BuiltList<String> versionGroups;
 
   factory _$GPokemonDetailVars(
           [void Function(GPokemonDetailVarsBuilder)? updates]) =>
       (GPokemonDetailVarsBuilder()..update(updates))._build();
 
-  _$GPokemonDetailVars._({required this.id, required this.versionGroups})
-      : super._();
+  _$GPokemonDetailVars._({required this.id}) : super._();
   @override
   GPokemonDetailVars rebuild(
           void Function(GPokemonDetailVarsBuilder) updates) =>
@@ -85,25 +72,20 @@ class _$GPokemonDetailVars extends GPokemonDetailVars {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is GPokemonDetailVars &&
-        id == other.id &&
-        versionGroups == other.versionGroups;
+    return other is GPokemonDetailVars && id == other.id;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, id.hashCode);
-    _$hash = $jc(_$hash, versionGroups.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'GPokemonDetailVars')
-          ..add('id', id)
-          ..add('versionGroups', versionGroups))
+    return (newBuiltValueToStringHelper(r'GPokemonDetailVars')..add('id', id))
         .toString();
   }
 }
@@ -116,19 +98,12 @@ class GPokemonDetailVarsBuilder
   int? get id => _$this._id;
   set id(int? id) => _$this._id = id;
 
-  ListBuilder<String>? _versionGroups;
-  ListBuilder<String> get versionGroups =>
-      _$this._versionGroups ??= ListBuilder<String>();
-  set versionGroups(ListBuilder<String>? versionGroups) =>
-      _$this._versionGroups = versionGroups;
-
   GPokemonDetailVarsBuilder();
 
   GPokemonDetailVarsBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _id = $v.id;
-      _versionGroups = $v.versionGroups.toBuilder();
       _$v = null;
     }
     return this;
@@ -148,25 +123,11 @@ class GPokemonDetailVarsBuilder
   GPokemonDetailVars build() => _build();
 
   _$GPokemonDetailVars _build() {
-    _$GPokemonDetailVars _$result;
-    try {
-      _$result = _$v ??
-          _$GPokemonDetailVars._(
-            id: BuiltValueNullFieldError.checkNotNull(
-                id, r'GPokemonDetailVars', 'id'),
-            versionGroups: versionGroups.build(),
-          );
-    } catch (_) {
-      late String _$failedField;
-      try {
-        _$failedField = 'versionGroups';
-        versionGroups.build();
-      } catch (e) {
-        throw BuiltValueNestedFieldError(
-            r'GPokemonDetailVars', _$failedField, e.toString());
-      }
-      rethrow;
-    }
+    final _$result = _$v ??
+        _$GPokemonDetailVars._(
+          id: BuiltValueNullFieldError.checkNotNull(
+              id, r'GPokemonDetailVars', 'id'),
+        );
     replace(_$result);
     return _$result;
   }
