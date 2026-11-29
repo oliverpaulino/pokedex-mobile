@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/features/pokemon/domain/entities.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_evolutions_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_moves_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_stats_widget.dart';
 
 import '../../../app/providers.dart';
@@ -136,6 +138,8 @@ class _PokemonDetallePantallaState
         String? spriteUrl,
         PokemonDetailStats? stats,
         List<PokemonAbility> abilities = const [],
+        List<PokemonEvolution>? evolutions,
+        List<PokemonMove> moves = const [],
       }) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -195,6 +199,24 @@ class _PokemonDetallePantallaState
           PokemonAbilitiesWidget(abilities: abilities),
 
 
+// Evoluciones.
+        const SizedBox(height: 24),
+
+        if (evolutions != null)
+          PokemonEvolutionsWidget(evolutions: evolutions)
+        else if (_actualizando)
+          const Text('Cargando evoluciones...')
+        else
+          const Text('Evoluciones no disponibles'),
+
+
+// Movimientos.
+        const SizedBox(height: 24),
+
+        if (moves.isEmpty && _actualizando)
+          const Text('Cargando movimientos...')
+        else
+          PokemonMovesWidget(moves: moves),
 
       ],
     );
@@ -279,6 +301,10 @@ class _PokemonDetallePantallaState
               spriteUrl: pokemon.spriteUrl,
               stats: pokemon.stats,
               abilities: pokemon.abilities,
+              evolutions: pokemon.species.evolutionChainId != null
+                  ? pokemon.evolutions
+                  : null,
+              moves: pokemon.moves,
             );
           }
 
@@ -295,7 +321,7 @@ class _PokemonDetallePantallaState
             );
           }
 
-          if (_actualizando || _errorActualizacion == null) {
+          iif (_actualizando) {
             return const Center(
               child: CircularProgressIndicator(),
             );
@@ -309,7 +335,8 @@ class _PokemonDetallePantallaState
                   'Pokémon no disponible entre los datos descargados',
                   textAlign: TextAlign.center,
                 ),
-                Text(_errorActualizacion!),
+                if (_errorActualizacion != null)
+                  Text(_errorActualizacion!),
                 ElevatedButton(
                   onPressed: _actualizarDetalle,
                   child: const Text('Reintentar'),
