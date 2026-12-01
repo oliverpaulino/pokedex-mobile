@@ -23,6 +23,10 @@ class CatalogLoadStore {
     return _write(status: CatalogLoadStatus.running);
   }
 
+  Future<void> markWaitingRetry() {
+    return _write(status: CatalogLoadStatus.waitingRetry);
+  }
+
   Future<void> markSuccess(DateTime now) {
     return _write(status: CatalogLoadStatus.success, lastSuccessAt: now);
   }

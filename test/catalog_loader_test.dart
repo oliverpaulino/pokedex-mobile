@@ -68,6 +68,9 @@ void main() {
     DateTime Function()? now,
     int pageSize = 2,
     int maxAttempts = 3,
+    Duration initialBackoff = Duration.zero,
+    int Function(int max)? randomInt,
+    Future<void> Function(Duration)? sleep,
   }) {
     return CatalogLoader(
       remoteDataSource: remote,
@@ -76,7 +79,9 @@ void main() {
       mapper: const PokemonMapper(),
       pageSize: pageSize,
       maxAttempts: maxAttempts,
-      initialBackoff: Duration.zero,
+      initialBackoff: initialBackoff,
+      randomInt: randomInt ?? (_) => 0,
+      sleep: sleep,
       now: now ?? DateTime.now,
     );
   }
@@ -215,5 +220,53 @@ void main() {
     await loader.load();
 
     expect((await store.read()).status, CatalogLoadStatus.failed);
+  });
+
+  test('persiste waitingRetry durante el backoff y failed al agotar intentos',
+      () async {
+    final gate = Completer<void>();
+    final remote = FakeCatalogRemoteDataSource((limit, offset) async {
+      throw const GraphqlFailure('PA-08: API no disponible');
+    });
+    final loader = buildLoader(
+      remote,
+      sleep: (_) => gate.future,
+    );
+
+    final loading = loader.load();
+    await Future<void>.delayed(Duration.zero);
+
+    expect((await store.read()).status, CatalogLoadStatus.waitingRetry);
+
+    gate.complete();
+    await loading;
+
+    expect(remote.calls, 3);
+    expect((await store.read()).status, CatalogLoadStatus.failed);
+  });
+
+  test('el backoff crece con jitter entre el 50 % y el 100 %', () async {
+    final delays = <Duration>[];
+    final remote = FakeCatalogRemoteDataSource((limit, offset) async {
+      throw const NetworkFailure();
+    });
+    final loader = buildLoader(
+      remote,
+      initialBackoff: const Duration(milliseconds: 800),
+      randomInt: (_) => 0,
+      sleep: (delay) async {
+        delays.add(delay);
+      },
+    );
+
+    await loader.load();
+
+    expect(
+      delays,
+      const [
+        Duration(milliseconds: 400),
+        Duration(milliseconds: 800),
+      ],
+    );
   });
 }

@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
@@ -15,6 +18,8 @@ class CatalogLoader {
   final int pageSize;
   final int maxAttempts;
   final Duration initialBackoff;
+  final Future<void> Function(Duration) sleep;
+  final int Function(int max) randomInt;
   final DateTime Function() now;
 
   Future<void>? _activeLoad;
@@ -27,8 +32,11 @@ class CatalogLoader {
     this.pageSize = 20,
     this.maxAttempts = 3,
     this.initialBackoff = const Duration(milliseconds: 1000),
+    Future<void> Function(Duration)? sleep,
+    int Function(int max)? randomInt,
     this.now = DateTime.now,
-  });
+  })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
+        randomInt = randomInt ?? Random().nextInt;
 
   Future<void> load() {
     final active = _activeLoad;
@@ -72,9 +80,13 @@ class CatalogLoader {
       }
 
       await store.markSuccess(now());
-    } on AppFailure {
+    } on AppFailure catch (failure) {
+      debugPrint(
+        '[PA-08] Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
+      );
       await store.markFailed();
-    } catch (_) {
+    } catch (error) {
+      debugPrint('[PA-08] Sincronización fallida: $error');
       await store.markFailed();
     }
   }
@@ -95,7 +107,16 @@ class CatalogLoader {
         if (!canRetry) {
           rethrow;
         }
-        await Future<void>.delayed(backoff);
+
+        final delay = _retryDelay(backoff);
+        debugPrint(
+          '[PA-08] ${failure.runtimeType}: ${failure.message}. '
+          'Reintento ${attempt + 1}/$maxAttempts en '
+          '${delay.inMilliseconds}ms (backoff + jitter)',
+        );
+        await store.markWaitingRetry();
+        await sleep(delay);
+        await store.markRunning();
         backoff *= 2;
       }
     }
@@ -103,9 +124,19 @@ class CatalogLoader {
     throw const UnknownFailure();
   }
 
+  /// Jitter del 50–100 %: nunca espera 0 y evita que varias cargas vuelvan
+  /// a coincidir exactamente después de la misma interrupción.
+  Duration _retryDelay(Duration backoff) {
+    final milliseconds = backoff.inMilliseconds;
+    final lower = milliseconds ~/ 2;
+    final span = milliseconds - lower + 1;
+    return Duration(milliseconds: lower + randomInt(span));
+  }
+
   bool _isRetryable(AppFailure failure) {
     return failure is NetworkFailure ||
         failure is TimeoutFailure ||
-        failure is RateLimitFailure;
+        failure is RateLimitFailure ||
+        failure is GraphqlFailure;
   }
 }

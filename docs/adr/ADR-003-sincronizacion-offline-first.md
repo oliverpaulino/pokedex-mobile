@@ -14,8 +14,8 @@ La primera ejecución y la reconexión deben llenar la base local sin bloquear l
 - `CatalogLoader.load()` es **single-flight**: si ya hay una carga en curso, las llamadas posteriores comparten esa misma operación (`_activeLoad`).
 - Cada carga **empieza en `offset = 0`** y pide páginas de 20 hasta cubrir `totalCount`. No se guarda progreso de página: la columna `cursor_or_offset` existe en `sync_metadata` por el modelo conceptual, pero esta decisión no la usa.
 - Cada página se guarda con `repository.savePokemon(...)`: validación, transacción Drift, `insertOnConflictUpdate` por `id` y recreación de las relaciones de tipos. Repetir la carga no duplica Pokémon ni tipos.
-- Reintentos acotados: hasta **3 intentos** solo para `NetworkFailure`, `TimeoutFailure` y `RateLimitFailure`, con backoff de **1 s → 2 s → 4 s**.
-- El estado se persiste en `sync_metadata` con clave `pokemon_catalog`: `pending`, `running`, `success` o `failed`, más `lastSuccessAt`. Los fallos no se lanzan a la UI; se reflejan en ese estado.
+- Reintentos acotados: hasta **3 intentos** para `NetworkFailure`, `TimeoutFailure`, `RateLimitFailure` y `GraphqlFailure` (PA-08). El retardo base es **1 s → 2 s** y se aplica jitter del 50–100 % para no repetir exactamente la misma espera; el valor real se imprime en consola con prefijo `[PA-08]`.
+- El estado se persiste en `sync_metadata` con clave `pokemon_catalog`: `pending`, `running`, `waitingRetry`, `success` o `failed`, más `lastSuccessAt`. `waitingRetry` se escribe antes de dormir el backoff y `failed` al agotar los intentos. Los fallos no se lanzan a la UI; se reflejan en ese estado.
 - La sincronización escribe solo tablas del catálogo. `favorite`, `trivia_result`, `trivia_answer` y `app_setting` no se tocan.
 
 ## Alternativas consideradas

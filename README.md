@@ -52,9 +52,15 @@ Definidas en `pubspec.yaml`:
 - Carga paginada del catálogo desde `offset = 0` (páginas de 20) hasta cubrir
   `totalCount`, **siempre reiniciando** (sin reanudación por offset) y guardando
   con **upsert** idempotente en SQLite.
-- Estados persistidos: `pending`, `running`, `success`, `failed` con `lastSuccessAt`.
-- Operación single-flight, sin bloquear la UI; reintentos acotados para fallos
-  transitorios de página.
+- Estados persistidos: `pending`, `running`, `waitingRetry`, `success`, `failed`
+  con `lastSuccessAt`.
+- Reintentos: hasta **3 intentos** para fallos de red, timeout, rate limit y
+  GraphQL. Backoff exponencial con jitter del 50–100 % del retardo base y
+  registro en consola con prefijo `[PA-08]`.
+- `waitingRetry` se persiste durante la espera y `failed` al agotar los intentos.
+- **PA-08:** cambiar `graphqlUnavailability` a `true` en
+  `lib/core/network/network_config.dart` y reconstruir para simular API caída
+  con red activa. El indicador sigue mostrando **Servicio no disponible**.
 - Detalle: [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) y
   [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md).
 

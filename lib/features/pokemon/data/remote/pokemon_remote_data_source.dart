@@ -43,6 +43,9 @@ class PokemonRemoteDataSource implements PokemonCatalogRemoteDataSource {
     if (offset < 0) {
       throw const ValidationFailure('El offset no puede ser negativo');
     }
+    if (graphqlUnavailability) {
+      throw const GraphqlFailure('API simulada como no disponible');
+    }
 
     final request = GPokemonCatalogReq(
       (builder) => builder

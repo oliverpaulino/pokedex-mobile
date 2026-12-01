@@ -1,4 +1,10 @@
-enum CatalogLoadStatus { pending, running, success, failed }
+enum CatalogLoadStatus {
+  pending,
+  running,
+  waitingRetry,
+  success,
+  failed,
+}
 
 class CatalogLoadInfo {
   final CatalogLoadStatus status;
