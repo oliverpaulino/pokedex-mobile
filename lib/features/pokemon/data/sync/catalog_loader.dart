@@ -84,10 +84,16 @@ class CatalogLoader {
       debugPrint(
         '[PA-08] Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
       );
-      await store.markFailed();
+      await store.markFailed(
+        errorCode: failure.code,
+        errorMessage: failure.message,
+      );
     } catch (error) {
       debugPrint('[PA-08] Sincronización fallida: $error');
-      await store.markFailed();
+      await store.markFailed(
+        errorCode: 'unknown',
+        errorMessage: error.toString(),
+      );
     }
   }
 
@@ -114,7 +120,10 @@ class CatalogLoader {
           'Reintento ${attempt + 1}/$maxAttempts en '
           '${delay.inMilliseconds}ms (backoff + jitter)',
         );
-        await store.markWaitingRetry();
+        await store.markWaitingRetry(
+          errorCode: failure.code,
+          errorMessage: failure.message,
+        );
         await sleep(delay);
         await store.markRunning();
         backoff *= 2;

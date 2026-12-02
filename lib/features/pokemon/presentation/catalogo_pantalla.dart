@@ -8,6 +8,8 @@ import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.
 
 import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
+import '../domain/catalog_load.dart';
+import 'catalogo_error_banner.dart';
 import 'catalogo_provider.dart';
 
 class CatalogoPantalla extends ConsumerStatefulWidget {
@@ -87,10 +89,11 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
         filtros.tipoId != null ||
         filtros.generacionId != null;
     final carga = ref.watch(catalogLoadStatusProvider);
+    final load = carga.asData?.value ?? const CatalogLoadInfo();
 
 // Solo sabemos que el catálogo se completó cuando
 // existe una sincronización completa registrada.
-    final catalogoIncompleto = carga.asData?.value.lastSuccessAt == null;
+    final catalogoIncompleto = load.lastSuccessAt == null;
 
     Widget contenido;
 
@@ -113,11 +116,12 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                   : 'Todavía no hay Pokémon guardados',
               textAlign: TextAlign.center,
             ),
-            if (!hayFiltrosActivos) ...[
+            if (!hayFiltrosActivos &&
+                load.status != CatalogLoadStatus.failed) ...[
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () {
-                  ref.invalidate(catalogoStreamProvider(busqueda));
+                  ref.read(catalogLoaderProvider).load();
                 },
                 child: const Text('Reintentar'),
               ),
@@ -222,6 +226,11 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       )
           : Column(
         children: [
+          if (load.status == CatalogLoadStatus.failed)
+            CatalogoErrorBanner(
+              info: load,
+              onRetry: () => ref.read(catalogLoaderProvider).load(),
+            ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(

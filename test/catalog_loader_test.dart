@@ -158,6 +158,8 @@ void main() {
     final info = await store.read();
     expect(info.status, CatalogLoadStatus.failed);
     expect(info.lastSuccessAt, successTime);
+    expect(info.lastErrorCode, 'network');
+    expect(info.lastErrorMessage, isNotEmpty);
   });
 
   test('reintenta fallos transitorios y completa con exito', () async {
@@ -175,7 +177,10 @@ void main() {
     await loader.load();
 
     expect(attempts, 3);
-    expect((await store.read()).status, CatalogLoadStatus.success);
+    final info = await store.read();
+    expect(info.status, CatalogLoadStatus.success);
+    expect(info.lastErrorCode, isNull);
+    expect(info.lastErrorMessage, isNull);
   });
 
   test('no duplica pokemon al cargar de nuevo desde 0 (upsert)', () async {
@@ -236,13 +241,19 @@ void main() {
     final loading = loader.load();
     await Future<void>.delayed(Duration.zero);
 
-    expect((await store.read()).status, CatalogLoadStatus.waitingRetry);
+    final waiting = await store.read();
+    expect(waiting.status, CatalogLoadStatus.waitingRetry);
+    expect(waiting.lastErrorCode, 'graphql');
+    expect(waiting.lastErrorMessage, isNotEmpty);
 
     gate.complete();
     await loading;
 
     expect(remote.calls, 3);
-    expect((await store.read()).status, CatalogLoadStatus.failed);
+    final failed = await store.read();
+    expect(failed.status, CatalogLoadStatus.failed);
+    expect(failed.lastErrorCode, 'graphql');
+    expect(failed.lastErrorMessage, isNotEmpty);
   });
 
   test('el backoff crece con jitter entre el 50 % y el 100 %', () async {

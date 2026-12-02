@@ -23,16 +23,35 @@ class CatalogLoadStore {
     return _write(status: CatalogLoadStatus.running);
   }
 
-  Future<void> markWaitingRetry() {
-    return _write(status: CatalogLoadStatus.waitingRetry);
+  Future<void> markWaitingRetry({
+    required String errorCode,
+    required String errorMessage,
+  }) {
+    return _write(
+      status: CatalogLoadStatus.waitingRetry,
+      lastErrorCode: Value<String?>(errorCode),
+      lastErrorMessage: Value<String?>(errorMessage),
+    );
   }
 
   Future<void> markSuccess(DateTime now) {
-    return _write(status: CatalogLoadStatus.success, lastSuccessAt: now);
+    return _write(
+      status: CatalogLoadStatus.success,
+      lastSuccessAt: now,
+      lastErrorCode: const Value<String?>(null),
+      lastErrorMessage: const Value<String?>(null),
+    );
   }
 
-  Future<void> markFailed() {
-    return _write(status: CatalogLoadStatus.failed);
+  Future<void> markFailed({
+    required String errorCode,
+    required String errorMessage,
+  }) {
+    return _write(
+      status: CatalogLoadStatus.failed,
+      lastErrorCode: Value<String?>(errorCode),
+      lastErrorMessage: Value<String?>(errorMessage),
+    );
   }
 
   SimpleSelectStatement<$SyncMetadataTable, SyncMetadataData> _query() {
@@ -43,6 +62,8 @@ class CatalogLoadStore {
   Future<void> _write({
     required CatalogLoadStatus status,
     DateTime? lastSuccessAt,
+    Value<String?> lastErrorCode = const Value.absent(),
+    Value<String?> lastErrorMessage = const Value.absent(),
   }) {
     return db.into(db.syncMetadata).insertOnConflictUpdate(
           SyncMetadataCompanion.insert(
@@ -51,6 +72,8 @@ class CatalogLoadStore {
             lastSuccessAt: lastSuccessAt == null
                 ? const Value.absent()
                 : Value(lastSuccessAt),
+            lastErrorCode: lastErrorCode,
+            lastErrorMessage: lastErrorMessage,
           ),
         );
   }
@@ -68,6 +91,8 @@ class CatalogLoadStore {
     return CatalogLoadInfo(
       status: status,
       lastSuccessAt: row.lastSuccessAt,
+      lastErrorCode: row.lastErrorCode,
+      lastErrorMessage: row.lastErrorMessage,
     );
   }
 }
