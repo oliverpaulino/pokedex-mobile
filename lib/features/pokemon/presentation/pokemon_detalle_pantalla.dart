@@ -8,6 +8,7 @@ import 'package:pokedex/features/pokemon/domain/entities.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_evolutions_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_matchups_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_moves_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_stats_widget.dart';
 
@@ -140,6 +141,7 @@ class _PokemonDetallePantallaState
         List<PokemonAbility> abilities = const [],
         List<PokemonEvolution>? evolutions,
         List<PokemonMove> moves = const [],
+        Map<String, double> multiplicadores = const {},
       }) {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -218,6 +220,16 @@ class _PokemonDetallePantallaState
         else
           PokemonMovesWidget(moves: moves),
 
+
+        // Debilidades y resistencias.
+        const SizedBox(height: 24),
+
+        if (multiplicadores.isEmpty && _actualizando)
+          const Text('Cargando debilidades y resistencias...')
+        else
+          PokemonMatchupsWidget(
+            multiplicadores: multiplicadores,
+          ),
       ],
     );
   }
@@ -305,6 +317,7 @@ class _PokemonDetallePantallaState
                   ? pokemon.evolutions
                   : null,
               moves: pokemon.moves,
+              multiplicadores: pokemon.multiplicadoresDano,
             );
           }
 
@@ -321,7 +334,7 @@ class _PokemonDetallePantallaState
             );
           }
 
-          iif (_actualizando) {
+          if (_actualizando) {
             return const Center(
               child: CircularProgressIndicator(),
             );

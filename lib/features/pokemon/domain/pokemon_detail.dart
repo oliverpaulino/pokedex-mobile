@@ -41,6 +41,38 @@ class PokemonDetail {
     this.shinyArtworkUrl,
     this.shinySpriteUrl,
   });
+
+
+// Calcular el daño recibido por cada tipo atacante.
+  Map<String, double> get multiplicadoresDano {
+    final resultado = <String, double>{};
+    final cantidades = <String, int>{};
+
+    for (final eficacia in typeEfficacies) {
+      // Utilizar solamente los tipos del Pokemon.
+      if (!types.any((tipo) =>
+      tipo.id == eficacia.defendingTypeId)) {
+        continue;
+      }
+
+      final nombre = eficacia.attackingTypeName;
+      final factor = eficacia.damageFactor / 100;
+
+      resultado[nombre] =
+          (resultado[nombre] ?? 1.0) * factor;
+
+      cantidades[nombre] = (cantidades[nombre] ?? 0) + 1;
+    }
+
+    // Evitar resultados incorrectos con datos incompletos.
+    if (cantidades.values.any((c) => c != types.length)) {
+      return {};
+    }
+
+    return resultado;
+  }
+
+
 }
 
 class PokemonSpeciesInfo {
