@@ -63,6 +63,7 @@ class PokemonLocalRepository implements PokemonRepository {
           number: fila.read<int>('number'),
           name: fila.read<String>('name'),
           imageUrl: fila.readNullable<String>('image_url'),
+          spriteUrl: fila.readNullable<String>('sprite_url'),
           types: tipos[id]!,
         ),
       );
@@ -89,6 +90,7 @@ class PokemonLocalRepository implements PokemonRepository {
       p.national_dex_number AS number,
       p.name,
       p.image_url,
+      p.sprite_url,
       t.id AS type_id,
       t.name AS type_name
     FROM pokemon p
@@ -157,25 +159,48 @@ class PokemonLocalRepository implements PokemonRepository {
     ''';
 
     // Los valores se envian como parametros SQL.
+
+// Preparar el texto de búsqueda.
+    final textoBusqueda = search.trim();
+
+// Permitir búsquedas como 25, 0025 o #0025.
+    final numeroBusqueda = int.tryParse(
+      textoBusqueda.replaceFirst('#', ''),
+    );
+
+// Elegir si buscamos por nombre o número nacional.
+    final filtroBusqueda = numeroBusqueda != null
+        ? 'p.national_dex_number = ?'
+        : 'LOWER(p.name) LIKE LOWER(?)';
+
+// Parámetros de la consulta SQL.
     final variables = [
-      Variable.withString('%${search.trim()}%'),
+      if (numeroBusqueda != null)
+        Variable.withInt(numeroBusqueda)
+      else
+        Variable.withString('%$textoBusqueda%'),
+
       if (tipoId != null) Variable.withInt(tipoId),
       if (generacionId != null) Variable.withInt(generacionId),
     ];
 
+
+
     final sql = '''
-    $consulta
+  $consulta
 
-    LEFT JOIN pokemon_stats ps
-      ON ps.pokemon_id = p.id
+  LEFT JOIN pokemon_stats ps
+    ON ps.pokemon_id = p.id
 
-    WHERE LOWER(p.name) LIKE LOWER(?)
+  WHERE p.is_default = 1
+    AND ($filtroBusqueda)
 
-    $filtroTipo
-    $filtroGeneracion
+  $filtroTipo
+  $filtroGeneracion
 
-    ORDER BY $ordenSql, pt.slot ASC
-  ''';
+  ORDER BY $ordenSql, pt.slot ASC
+''';
+
 
     return db
         .customSelect(
@@ -239,6 +264,9 @@ class PokemonLocalRepository implements PokemonRepository {
                 nationalDexNumber: pokemon.number,
                 name: pokemon.name,
                 imageUrl: Value(pokemon.imageUrl),
+                spriteUrl: pokemon.spriteUrl != null
+                    ? Value(pokemon.spriteUrl)
+                    : const Value.absent(),
                 speciesId: speciesId != null &&
                     speciesName != null &&
                     speciesName.isNotEmpty

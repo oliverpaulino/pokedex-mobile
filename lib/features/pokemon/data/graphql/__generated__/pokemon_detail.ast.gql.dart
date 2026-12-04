@@ -17,19 +17,7 @@ const PokemonDetail = _i1.OperationDefinitionNode(
       ),
       defaultValue: _i1.DefaultValueNode(value: null),
       directives: [],
-    ),
-    _i1.VariableDefinitionNode(
-      variable: _i1.VariableNode(name: _i1.NameNode(value: 'versionGroups')),
-      type: _i1.ListTypeNode(
-        type: _i1.NamedTypeNode(
-          name: _i1.NameNode(value: 'String'),
-          isNonNull: true,
-        ),
-        isNonNull: true,
-      ),
-      defaultValue: _i1.DefaultValueNode(value: null),
-      directives: [],
-    ),
+    )
   ],
   directives: [],
   selectionSet: _i1.SelectionSetNode(selections: [
@@ -584,26 +572,6 @@ const PokemonDetail = _i1.OperationDefinitionNode(
           alias: _i1.NameNode(value: 'moves'),
           arguments: [
             _i1.ArgumentNode(
-              name: _i1.NameNode(value: 'where'),
-              value: _i1.ObjectValueNode(fields: [
-                _i1.ObjectFieldNode(
-                  name: _i1.NameNode(value: 'versiongroup'),
-                  value: _i1.ObjectValueNode(fields: [
-                    _i1.ObjectFieldNode(
-                      name: _i1.NameNode(value: 'name'),
-                      value: _i1.ObjectValueNode(fields: [
-                        _i1.ObjectFieldNode(
-                          name: _i1.NameNode(value: '_in'),
-                          value: _i1.VariableNode(
-                              name: _i1.NameNode(value: 'versionGroups')),
-                        )
-                      ]),
-                    )
-                  ]),
-                )
-              ]),
-            ),
-            _i1.ArgumentNode(
               name: _i1.NameNode(value: 'order_by'),
               value: _i1.ObjectValueNode(fields: [
                 _i1.ObjectFieldNode(
@@ -623,7 +591,7 @@ const PokemonDetail = _i1.OperationDefinitionNode(
                   value: _i1.EnumValueNode(name: _i1.NameNode(value: 'asc')),
                 ),
               ]),
-            ),
+            )
           ],
           directives: [],
           selectionSet: _i1.SelectionSetNode(selections: [

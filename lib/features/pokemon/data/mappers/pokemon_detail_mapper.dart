@@ -17,7 +17,7 @@ class PokemonDetailMapper {
 
     return PokemonDetail(
       id: dto.id,
-      number: dto.id,
+      number: dto.species.id,
       name: dto.name,
       isDefault: dto.isDefault,
       imageUrl: dto.preferredImageUrl,
@@ -107,7 +107,7 @@ class PokemonDetailMapper {
   }) {
     return PokemonsCompanion.insert(
       id: Value(dto.id),
-      nationalDexNumber: dto.id,
+      nationalDexNumber: dto.species.id,
       name: dto.name,
       speciesId: Value(dto.species.id),
       isDefault: Value(dto.isDefault),
@@ -129,7 +129,7 @@ class PokemonDetailMapper {
         .map(
           (variant) => PokemonsCompanion.insert(
             id: Value(variant.id),
-            nationalDexNumber: dto.id,
+            nationalDexNumber: dto.species.id,
             name: variant.name,
             speciesId: Value(dto.species.id),
             isDefault: Value(variant.isDefault),

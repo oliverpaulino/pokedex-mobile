@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_orden.dart';
 import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_detalle_pantalla.dart';
 
 import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
@@ -36,6 +37,70 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       ref.read(filtrosCatalogoProvider.notifier).cambiarBusqueda(texto.trim());
     });
   }
+
+
+  Future<void> _abrirPokemonPorId() async {
+    String texto = '';
+    final formulario = GlobalKey<FormState>();
+
+    final id = await showDialog<int>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Abrir Pokémon por ID'),
+          content: Form(
+            key: formulario,
+            child: TextFormField(
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'ID del Pokémon',
+              ),
+              onChanged: (valor) {
+                texto = valor;
+              },
+              validator: (valor) {
+                final numero = int.tryParse(valor ?? '');
+
+                if (numero == null || numero <= 0) {
+                  return 'Introduce un ID válido';
+                }
+
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (formulario.currentState!.validate()) {
+                  Navigator.pop(
+                    context,
+                    int.parse(texto),
+                  );
+                }
+              },
+              child: const Text('Abrir'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || id == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PokemonDetallePantalla(
+          pokemonId: id,
+        ),
+      ),
+    );
+  }
+
 
   Future<void> _restaurarPreferencias() async {
     try {
@@ -181,49 +246,59 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
           itemBuilder: (context, index) {
             final pokemon = estado.pokemons[index];
 
-            return Card(
-              child: ListTile(
-                leading: SizedBox(
-                  width: 60,
-                  height: 60,
-                  child:
-                      pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: pokemon.imageUrl!,
-                              fit: BoxFit.contain,
-                              placeholder: (context, url) => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                              errorWidget: (context, url, error) =>
-                                  const Icon(Icons.catching_pokemon),
-                            )
-                          : const Icon(Icons.catching_pokemon),
-                ),
-                title: Text(
-                  pokemon.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+          return Card(
+            child: ListTile(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => PokemonDetallePantalla(
+                      pokemonId: pokemon.id,
+                      pokemonLocal: pokemon,
+                    ),
                   ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '#${pokemon.number.toString().padLeft(4, '0')}',
-                    ),
-                    Wrap(
-                      spacing: 5,
-                      children: pokemon.types.map((tipo) {
-                        return Chip(
-                          label: Text(tipo.name),
-                        );
-                      }).toList(),
-                    ),
-                  ],
+                );
+              },
+              leading: SizedBox(
+                width: 60,
+                height: 60,
+                child: pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
+                    ? CachedNetworkImage(
+                  imageUrl: pokemon.imageUrl!,
+                  fit: BoxFit.contain,
+                  placeholder: (context, url) => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                  errorWidget: (context, url, error) =>
+                  const Icon(Icons.catching_pokemon),
+                )
+                    : const Icon(Icons.catching_pokemon),
+              ),
+              title: Text(
+                pokemon.name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            );
-          },
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '#${pokemon.number.toString().padLeft(4, '0')}',
+                  ),
+                  Wrap(
+                    spacing: 5,
+                    children: pokemon.types.map((tipo) {
+                      return Chip(
+                        label: Text(tipo.name),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+
+          );
+        },
         ),
       );
     }
@@ -233,6 +308,13 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
         title: const Text('Pokédex'),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Abrir Pokémon por ID',
+            icon: const Icon(Icons.tag),
+            onPressed: _abrirPokemonPorId,
+          ),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(64),
           child: Padding(
@@ -241,6 +323,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
               vertical: 6,
             ),
             child: IndicadorConectividad(),
+
           ),
         ),
       ),
@@ -260,7 +343,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
             child: TextField(
               controller: _busquedaController,
               decoration: const InputDecoration(
-                hintText: 'Buscar Pokémon',
+                hintText: 'Buscar por nombre o número',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),

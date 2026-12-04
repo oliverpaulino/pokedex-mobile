@@ -11,9 +11,10 @@ class PokemonMapper {
     final stats = dto.stats;
     return Pokemon(
       id: dto.id,
-      number: dto.id,
+      number: dto.speciesId ?? dto.id,
       name: dto.name,
       imageUrl: dto.preferredImageUrl,
+      spriteUrl: dto.frontUrl,
       types: dto.types
           .map(
             (type) => PokemonType(
@@ -48,7 +49,7 @@ class PokemonMapper {
   }) {
     return PokemonsCompanion.insert(
       id: Value(dto.id),
-      nationalDexNumber: dto.id,
+      nationalDexNumber: dto.speciesId ?? dto.id,
       name: dto.name,
       imageUrl: Value(dto.preferredImageUrl),
       updatedAt: Value(updatedAt ?? DateTime.now()),

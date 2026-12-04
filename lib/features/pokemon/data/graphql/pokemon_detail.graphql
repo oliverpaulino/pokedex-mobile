@@ -1,7 +1,7 @@
 # Detalle de una forma concreta por id estable de PokeAPI.
 # Una sola peticion entrega identidad, artworks, stats, habilidades,
 # movimientos, formas y la cadena evolutiva completa (con sus ramas).
-query PokemonDetail($id: Int!, $versionGroups: [String!]!) {
+query PokemonDetail($id: Int!) {
   pokemon(where: { id: { _eq: $id } }, limit: 1) {
     id
     name
@@ -84,7 +84,6 @@ query PokemonDetail($id: Int!, $versionGroups: [String!]!) {
     }
 
     moves: pokemonmoves(
-      where: { versiongroup: { name: { _in: $versionGroups } } }
       order_by: {
         version_group_id: asc
         move_learn_method_id: asc
