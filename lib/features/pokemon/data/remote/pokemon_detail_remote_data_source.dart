@@ -14,18 +14,8 @@ import '../graphql/__generated__/pokemon_detail.var.gql.dart';
 abstract interface class PokemonDetailRemoteDataSource {
   Future<PokemonDetailDto> fetchDetail({
     required int id,
-    List<String>? versionGroups,
   });
 }
-
-/// Version groups consultados por defecto: los recientes cubren el detalle
-/// sin descargar el historial completo de movimientos de cada forma.
-const List<String> defaultDetailVersionGroups = [
-  'scarlet-violet',
-  'sword-shield',
-  'legends-arceus',
-  'lets-go-pikachu-lets-go-eevee',
-];
 
 class PokemonDetailGraphqlRemoteDataSource
     implements PokemonDetailRemoteDataSource {
@@ -40,7 +30,6 @@ class PokemonDetailGraphqlRemoteDataSource
   @override
   Future<PokemonDetailDto> fetchDetail({
     required int id,
-    List<String>? versionGroups,
   }) async {
     if (id <= 0) {
       throw const ValidationFailure(
@@ -53,9 +42,6 @@ class PokemonDetailGraphqlRemoteDataSource
     final request = GPokemonDetailReq(
           (builder) => builder
         ..vars.id = id
-        ..vars.versionGroups.addAll(
-              versionGroups ?? defaultDetailVersionGroups,
-            )
         ..fetchPolicy = FetchPolicy.NetworkOnly,
     );
 
