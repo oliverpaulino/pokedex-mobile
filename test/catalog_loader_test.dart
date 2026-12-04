@@ -280,4 +280,41 @@ void main() {
       ],
     );
   });
+
+  test('loadIfStale no consulta la red si la ultima sync esta vigente',
+      () async {
+    final syncedAt = DateTime(2026, 11, 18, 10);
+    await store.markSuccess(syncedAt);
+
+    final remote = FakeCatalogRemoteDataSource((limit, offset) async {
+      fail('no deberia consultar la red');
+    });
+    final loader = buildLoader(remote, now: () => syncedAt);
+
+    await loader.loadIfStale(now: syncedAt.add(const Duration(hours: 1)));
+
+    expect(remote.calls, 0);
+  });
+
+  test('loadIfStale descarga cuando la sync vencio o fallo', () async {
+    final syncedAt = DateTime(2026, 11, 18, 10);
+    await store.markSuccess(syncedAt);
+
+    final remote = FakeCatalogRemoteDataSource((limit, offset) async {
+      return _page(ids: [1], totalCount: 1);
+    });
+    final loader = buildLoader(remote, now: () => syncedAt);
+
+    await loader.loadIfStale(
+      now: syncedAt.add(const Duration(hours: 25)),
+    );
+    expect(remote.calls, greaterThan(0));
+
+    final callsAfterStale = remote.calls;
+    await store.markFailed(errorCode: 'network', errorMessage: 'offline');
+    await loader.loadIfStale(
+      now: syncedAt.add(const Duration(hours: 26)),
+    );
+    expect(remote.calls, greaterThan(callsAfterStale));
+  });
 }

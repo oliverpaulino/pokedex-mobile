@@ -10,13 +10,19 @@ La primera ejecución y la reconexión deben llenar la base local sin bloquear l
 
 ## Decisión
 
-- La carga se dispara al abrir el catálogo (`CatalogoPantalla.initState`) y desde el botón **Reintentar** del indicador. Corre en segundo plano; la interfaz sigue observando la base local.
-- `CatalogLoader.load()` es **single-flight**: si ya hay una carga en curso, las llamadas posteriores comparten esa misma operación (`_activeLoad`).
-- Cada carga **empieza en `offset = 0`** y pide páginas de 20 hasta cubrir `totalCount`. No se guarda progreso de página: la columna `cursor_or_offset` existe en `sync_metadata` por el modelo conceptual, pero esta decisión no la usa.
-- Cada página se guarda con `repository.savePokemon(...)`: validación, transacción Drift, `insertOnConflictUpdate` por `id` y recreación de las relaciones de tipos. Repetir la carga no duplica Pokémon ni tipos.
-- Reintentos acotados: hasta **3 intentos** para `NetworkFailure`, `TimeoutFailure`, `RateLimitFailure` y `GraphqlFailure` (PA-08). El retardo base es **1 s → 2 s** y se aplica jitter del 50–100 % para no repetir exactamente la misma espera; el valor real se imprime en consola con prefijo `[PA-08]`.
-- El estado se persiste en `sync_metadata` con clave `pokemon_catalog`: `pending`, `running`, `waitingRetry`, `success` o `failed`, más `lastSuccessAt`. `waitingRetry` se escribe antes de dormir el backoff y `failed` al agotar los intentos. Los fallos no se lanzan a la UI; se reflejan en ese estado.
-- La sincronización escribe solo tablas del catálogo. `favorite`, `trivia_result`, `trivia_answer` y `app_setting` no se tocan.
+- La sincronización se dispara en cuatro momentos:
+  1. **Inicio** de la app (`CatalogSyncScheduler.start`).
+  2. **Reconexión**, cuando el health check pasa de offline/no disponible a online.
+  3. **Intervalo periódico** de 15 min; solo descarga si el catálogo venció.
+  4. **Manual** con pull-to-refresh o con el botón de actualizar/reintentar.
+- **Vigencia:** un recurso está desactualizado si nunca tuvo éxito, si su última sincronización exitosa superó el TTL o si la última operación falló. TTL por defecto: **24 h** para catálogo y detalle (`SyncPolicy`). Una operación fallida se reintenta aunque el `lastSuccessAt` anterior siga vigente.
+- La sincronización automática y periódica usan `loadIfStale()`; el pull-to-refresh y los botones usan `load()`, que siempre fuerza.
+- `CatalogLoader.load()` y `PokemonDetailLocalRepository.refreshDetail(id)` son **single-flight**: llamadas concurrentes sobre el mismo recurso comparten la operación en curso, así la actualización automática, la periódica y el refresco por ID de POK-63 no duplican peticiones.
+- La carga del catálogo empieza en `offset = 0` y pide páginas de 20 hasta cubrir `totalCount`. Cada página se guarda con `repository.savePokemon(...)`: validación, transacción Drift, `insertOnConflictUpdate` por `id` y recreación de las relaciones de tipos.
+- El detalle por ID se consulta solo al abrir la pantalla si no hay datos o si venció su TTL. La UI observa `watchDetail` (Drift) y nunca bloquea la lectura local; la respuesta remota se valida y persiste antes de que el stream la emita.
+- Reintentos acotados del catálogo: hasta **3 intentos** para `NetworkFailure`, `TimeoutFailure`, `RateLimitFailure` y `GraphqlFailure` (PA-08). El retardo base es **1 s → 2 s** con jitter del 50–100 %.
+- El estado se persiste en `sync_metadata` con una clave por recurso: `pokemon_catalog` y `pokemon_detail:<id>`. Guarda `lastSuccessAt`, estado y último error. Los fallos no se lanzan a la UI; se reflejan en ese estado.
+- La sincronización escribe solo tablas de datos remotos. `favorite`, `trivia_result`, `trivia_answer` y `app_setting` no se tocan.
 
 ## Alternativas consideradas
 
@@ -27,6 +33,6 @@ La primera ejecución y la reconexión deben llenar la base local sin bloquear l
 
 ## Consecuencias
 
-- **Positivo:** implementación predecible e idempotente; la UI ve datos progresivamente; una interrupción no deja registros duplicados ni parciales visibles.
-- **Negativo:** cada carga completa vuelve a recorrer páginas ya descargadas. El coste se compensa con paginación acotada y upsert local.
-- **Estado actual del avance:** el disparo automático al recuperar la conectividad queda para la entrega final; hoy la recuperación manual se hace con **Reintentar**.
+- **Positivo:** implementación predecible e idempotente; la UI ve datos progresivamente; una interrupción no deja registros duplicados ni parciales visibles. Los cuatro disparadores comparten el mismo mecanismo single-flight, por lo que no generan operaciones duplicadas.
+- **Negativo:** cada carga completa vuelve a recorrer páginas ya descargadas. El coste se compensa con el TTL de 24 h, la paginación acotada y el upsert local.
+- **Estado actual del avance:** inicio, reconexión, intervalo periódico y pull-to-refresh/botón están integrados; la última sincronización se registra por recurso (`pokemon_catalog`, `pokemon_detail:<id>`). La búsqueda remota específica por texto no se implementó: el catálogo se busca localmente sobre lo ya sincronizado.
