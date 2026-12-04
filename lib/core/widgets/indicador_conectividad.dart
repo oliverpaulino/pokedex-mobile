@@ -20,6 +20,9 @@ class IndicadorConectividad extends ConsumerWidget {
     final isSyncing = load.status == CatalogLoadStatus.running;
     final presentation = _presentation(connection, isSyncing);
     final lastSyncText = _formatLastSync(load.lastSuccessAt);
+    final retrySuffix = load.status == CatalogLoadStatus.waitingRetry
+        ? ' · esperando reintento'
+        : '';
 
     return Semantics(
       label:
@@ -42,7 +45,8 @@ class IndicadorConectividad extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  'SQLite · Última sync: ${lastSyncText ?? '--/--/---- --:--'}',
+                  'SQLite · Última sync: '
+                  '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,

@@ -43,12 +43,19 @@ class PokemonDetailGraphqlRemoteDataSource
     List<String>? versionGroups,
   }) async {
     if (id <= 0) {
-      throw const ValidationFailure('El id del Pokemon debe ser mayor que cero');
+      throw const ValidationFailure(
+          'El id del Pokemon debe ser mayor que cero');
+    }
+    if (graphqlUnavailability) {
+      throw const GraphqlFailure('API no disponible');
     }
 
     final request = GPokemonDetailReq(
           (builder) => builder
         ..vars.id = id
+        ..vars.versionGroups.addAll(
+              versionGroups ?? defaultDetailVersionGroups,
+            )
         ..fetchPolicy = FetchPolicy.NetworkOnly,
     );
 

@@ -4400,9 +4400,27 @@ class $SyncMetadataTable extends SyncMetadata
   late final GeneratedColumn<String> cursorOrOffset = GeneratedColumn<String>(
       'cursor_or_offset', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _lastErrorCodeMeta =
+      const VerificationMeta('lastErrorCode');
   @override
-  List<GeneratedColumn> get $columns =>
-      [resourceKey, lastSuccessAt, status, cursorOrOffset];
+  late final GeneratedColumn<String> lastErrorCode = GeneratedColumn<String>(
+      'last_error_code', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _lastErrorMessageMeta =
+      const VerificationMeta('lastErrorMessage');
+  @override
+  late final GeneratedColumn<String> lastErrorMessage = GeneratedColumn<String>(
+      'last_error_message', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        resourceKey,
+        lastSuccessAt,
+        status,
+        cursorOrOffset,
+        lastErrorCode,
+        lastErrorMessage
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4437,6 +4455,18 @@ class $SyncMetadataTable extends SyncMetadata
           cursorOrOffset.isAcceptableOrUnknown(
               data['cursor_or_offset']!, _cursorOrOffsetMeta));
     }
+    if (data.containsKey('last_error_code')) {
+      context.handle(
+          _lastErrorCodeMeta,
+          lastErrorCode.isAcceptableOrUnknown(
+              data['last_error_code']!, _lastErrorCodeMeta));
+    }
+    if (data.containsKey('last_error_message')) {
+      context.handle(
+          _lastErrorMessageMeta,
+          lastErrorMessage.isAcceptableOrUnknown(
+              data['last_error_message']!, _lastErrorMessageMeta));
+    }
     return context;
   }
 
@@ -4454,6 +4484,10 @@ class $SyncMetadataTable extends SyncMetadata
           .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       cursorOrOffset: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}cursor_or_offset']),
+      lastErrorCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}last_error_code']),
+      lastErrorMessage: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}last_error_message']),
     );
   }
 
@@ -4469,11 +4503,15 @@ class SyncMetadataData extends DataClass
   final DateTime? lastSuccessAt;
   final String status;
   final String? cursorOrOffset;
+  final String? lastErrorCode;
+  final String? lastErrorMessage;
   const SyncMetadataData(
       {required this.resourceKey,
       this.lastSuccessAt,
       required this.status,
-      this.cursorOrOffset});
+      this.cursorOrOffset,
+      this.lastErrorCode,
+      this.lastErrorMessage});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4484,6 +4522,12 @@ class SyncMetadataData extends DataClass
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || cursorOrOffset != null) {
       map['cursor_or_offset'] = Variable<String>(cursorOrOffset);
+    }
+    if (!nullToAbsent || lastErrorCode != null) {
+      map['last_error_code'] = Variable<String>(lastErrorCode);
+    }
+    if (!nullToAbsent || lastErrorMessage != null) {
+      map['last_error_message'] = Variable<String>(lastErrorMessage);
     }
     return map;
   }
@@ -4498,6 +4542,12 @@ class SyncMetadataData extends DataClass
       cursorOrOffset: cursorOrOffset == null && nullToAbsent
           ? const Value.absent()
           : Value(cursorOrOffset),
+      lastErrorCode: lastErrorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorCode),
+      lastErrorMessage: lastErrorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastErrorMessage),
     );
   }
 
@@ -4509,6 +4559,8 @@ class SyncMetadataData extends DataClass
       lastSuccessAt: serializer.fromJson<DateTime?>(json['lastSuccessAt']),
       status: serializer.fromJson<String>(json['status']),
       cursorOrOffset: serializer.fromJson<String?>(json['cursorOrOffset']),
+      lastErrorCode: serializer.fromJson<String?>(json['lastErrorCode']),
+      lastErrorMessage: serializer.fromJson<String?>(json['lastErrorMessage']),
     );
   }
   @override
@@ -4519,6 +4571,8 @@ class SyncMetadataData extends DataClass
       'lastSuccessAt': serializer.toJson<DateTime?>(lastSuccessAt),
       'status': serializer.toJson<String>(status),
       'cursorOrOffset': serializer.toJson<String?>(cursorOrOffset),
+      'lastErrorCode': serializer.toJson<String?>(lastErrorCode),
+      'lastErrorMessage': serializer.toJson<String?>(lastErrorMessage),
     };
   }
 
@@ -4526,7 +4580,9 @@ class SyncMetadataData extends DataClass
           {String? resourceKey,
           Value<DateTime?> lastSuccessAt = const Value.absent(),
           String? status,
-          Value<String?> cursorOrOffset = const Value.absent()}) =>
+          Value<String?> cursorOrOffset = const Value.absent(),
+          Value<String?> lastErrorCode = const Value.absent(),
+          Value<String?> lastErrorMessage = const Value.absent()}) =>
       SyncMetadataData(
         resourceKey: resourceKey ?? this.resourceKey,
         lastSuccessAt:
@@ -4534,6 +4590,11 @@ class SyncMetadataData extends DataClass
         status: status ?? this.status,
         cursorOrOffset:
             cursorOrOffset.present ? cursorOrOffset.value : this.cursorOrOffset,
+        lastErrorCode:
+            lastErrorCode.present ? lastErrorCode.value : this.lastErrorCode,
+        lastErrorMessage: lastErrorMessage.present
+            ? lastErrorMessage.value
+            : this.lastErrorMessage,
       );
   SyncMetadataData copyWithCompanion(SyncMetadataCompanion data) {
     return SyncMetadataData(
@@ -4546,6 +4607,12 @@ class SyncMetadataData extends DataClass
       cursorOrOffset: data.cursorOrOffset.present
           ? data.cursorOrOffset.value
           : this.cursorOrOffset,
+      lastErrorCode: data.lastErrorCode.present
+          ? data.lastErrorCode.value
+          : this.lastErrorCode,
+      lastErrorMessage: data.lastErrorMessage.present
+          ? data.lastErrorMessage.value
+          : this.lastErrorMessage,
     );
   }
 
@@ -4555,14 +4622,16 @@ class SyncMetadataData extends DataClass
           ..write('resourceKey: $resourceKey, ')
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('status: $status, ')
-          ..write('cursorOrOffset: $cursorOrOffset')
+          ..write('cursorOrOffset: $cursorOrOffset, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('lastErrorMessage: $lastErrorMessage')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(resourceKey, lastSuccessAt, status, cursorOrOffset);
+  int get hashCode => Object.hash(resourceKey, lastSuccessAt, status,
+      cursorOrOffset, lastErrorCode, lastErrorMessage);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4570,7 +4639,9 @@ class SyncMetadataData extends DataClass
           other.resourceKey == this.resourceKey &&
           other.lastSuccessAt == this.lastSuccessAt &&
           other.status == this.status &&
-          other.cursorOrOffset == this.cursorOrOffset);
+          other.cursorOrOffset == this.cursorOrOffset &&
+          other.lastErrorCode == this.lastErrorCode &&
+          other.lastErrorMessage == this.lastErrorMessage);
 }
 
 class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
@@ -4578,12 +4649,16 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
   final Value<DateTime?> lastSuccessAt;
   final Value<String> status;
   final Value<String?> cursorOrOffset;
+  final Value<String?> lastErrorCode;
+  final Value<String?> lastErrorMessage;
   final Value<int> rowid;
   const SyncMetadataCompanion({
     this.resourceKey = const Value.absent(),
     this.lastSuccessAt = const Value.absent(),
     this.status = const Value.absent(),
     this.cursorOrOffset = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.lastErrorMessage = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncMetadataCompanion.insert({
@@ -4591,6 +4666,8 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
     this.lastSuccessAt = const Value.absent(),
     this.status = const Value.absent(),
     this.cursorOrOffset = const Value.absent(),
+    this.lastErrorCode = const Value.absent(),
+    this.lastErrorMessage = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : resourceKey = Value(resourceKey);
   static Insertable<SyncMetadataData> custom({
@@ -4598,6 +4675,8 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
     Expression<DateTime>? lastSuccessAt,
     Expression<String>? status,
     Expression<String>? cursorOrOffset,
+    Expression<String>? lastErrorCode,
+    Expression<String>? lastErrorMessage,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4605,6 +4684,8 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
       if (lastSuccessAt != null) 'last_success_at': lastSuccessAt,
       if (status != null) 'status': status,
       if (cursorOrOffset != null) 'cursor_or_offset': cursorOrOffset,
+      if (lastErrorCode != null) 'last_error_code': lastErrorCode,
+      if (lastErrorMessage != null) 'last_error_message': lastErrorMessage,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4614,12 +4695,16 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
       Value<DateTime?>? lastSuccessAt,
       Value<String>? status,
       Value<String?>? cursorOrOffset,
+      Value<String?>? lastErrorCode,
+      Value<String?>? lastErrorMessage,
       Value<int>? rowid}) {
     return SyncMetadataCompanion(
       resourceKey: resourceKey ?? this.resourceKey,
       lastSuccessAt: lastSuccessAt ?? this.lastSuccessAt,
       status: status ?? this.status,
       cursorOrOffset: cursorOrOffset ?? this.cursorOrOffset,
+      lastErrorCode: lastErrorCode ?? this.lastErrorCode,
+      lastErrorMessage: lastErrorMessage ?? this.lastErrorMessage,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4639,6 +4724,12 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
     if (cursorOrOffset.present) {
       map['cursor_or_offset'] = Variable<String>(cursorOrOffset.value);
     }
+    if (lastErrorCode.present) {
+      map['last_error_code'] = Variable<String>(lastErrorCode.value);
+    }
+    if (lastErrorMessage.present) {
+      map['last_error_message'] = Variable<String>(lastErrorMessage.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4652,6 +4743,8 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
           ..write('lastSuccessAt: $lastSuccessAt, ')
           ..write('status: $status, ')
           ..write('cursorOrOffset: $cursorOrOffset, ')
+          ..write('lastErrorCode: $lastErrorCode, ')
+          ..write('lastErrorMessage: $lastErrorMessage, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9358,6 +9451,8 @@ typedef $$SyncMetadataTableCreateCompanionBuilder = SyncMetadataCompanion
   Value<DateTime?> lastSuccessAt,
   Value<String> status,
   Value<String?> cursorOrOffset,
+  Value<String?> lastErrorCode,
+  Value<String?> lastErrorMessage,
   Value<int> rowid,
 });
 typedef $$SyncMetadataTableUpdateCompanionBuilder = SyncMetadataCompanion
@@ -9366,6 +9461,8 @@ typedef $$SyncMetadataTableUpdateCompanionBuilder = SyncMetadataCompanion
   Value<DateTime?> lastSuccessAt,
   Value<String> status,
   Value<String?> cursorOrOffset,
+  Value<String?> lastErrorCode,
+  Value<String?> lastErrorMessage,
   Value<int> rowid,
 });
 
@@ -9389,6 +9486,13 @@ class $$SyncMetadataTableFilterComposer
 
   ColumnFilters<String> get cursorOrOffset => $composableBuilder(
       column: $table.cursorOrOffset,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastErrorCode => $composableBuilder(
+      column: $table.lastErrorCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastErrorMessage => $composableBuilder(
+      column: $table.lastErrorMessage,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -9414,6 +9518,14 @@ class $$SyncMetadataTableOrderingComposer
   ColumnOrderings<String> get cursorOrOffset => $composableBuilder(
       column: $table.cursorOrOffset,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastErrorCode => $composableBuilder(
+      column: $table.lastErrorCode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastErrorMessage => $composableBuilder(
+      column: $table.lastErrorMessage,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$SyncMetadataTableAnnotationComposer
@@ -9436,6 +9548,12 @@ class $$SyncMetadataTableAnnotationComposer
 
   GeneratedColumn<String> get cursorOrOffset => $composableBuilder(
       column: $table.cursorOrOffset, builder: (column) => column);
+
+  GeneratedColumn<String> get lastErrorCode => $composableBuilder(
+      column: $table.lastErrorCode, builder: (column) => column);
+
+  GeneratedColumn<String> get lastErrorMessage => $composableBuilder(
+      column: $table.lastErrorMessage, builder: (column) => column);
 }
 
 class $$SyncMetadataTableTableManager extends RootTableManager<
@@ -9468,6 +9586,8 @@ class $$SyncMetadataTableTableManager extends RootTableManager<
             Value<DateTime?> lastSuccessAt = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<String?> cursorOrOffset = const Value.absent(),
+            Value<String?> lastErrorCode = const Value.absent(),
+            Value<String?> lastErrorMessage = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncMetadataCompanion(
@@ -9475,6 +9595,8 @@ class $$SyncMetadataTableTableManager extends RootTableManager<
             lastSuccessAt: lastSuccessAt,
             status: status,
             cursorOrOffset: cursorOrOffset,
+            lastErrorCode: lastErrorCode,
+            lastErrorMessage: lastErrorMessage,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -9482,6 +9604,8 @@ class $$SyncMetadataTableTableManager extends RootTableManager<
             Value<DateTime?> lastSuccessAt = const Value.absent(),
             Value<String> status = const Value.absent(),
             Value<String?> cursorOrOffset = const Value.absent(),
+            Value<String?> lastErrorCode = const Value.absent(),
+            Value<String?> lastErrorMessage = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncMetadataCompanion.insert(
@@ -9489,6 +9613,8 @@ class $$SyncMetadataTableTableManager extends RootTableManager<
             lastSuccessAt: lastSuccessAt,
             status: status,
             cursorOrOffset: cursorOrOffset,
+            lastErrorCode: lastErrorCode,
+            lastErrorMessage: lastErrorMessage,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
