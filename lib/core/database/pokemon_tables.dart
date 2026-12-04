@@ -237,6 +237,8 @@ class SyncMetadata extends Table {
   DateTimeColumn get lastSuccessAt => dateTime().nullable()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
   TextColumn get cursorOrOffset => text().nullable()();
+  TextColumn get lastErrorCode => text().nullable()();
+  TextColumn get lastErrorMessage => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {resourceKey};

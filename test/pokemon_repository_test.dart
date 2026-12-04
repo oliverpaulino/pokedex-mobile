@@ -317,6 +317,7 @@ void main() {
     final resultado = await repositorio
         .watchPokemon(
           orden: OrdenPokemon.totalBase,
+          ascendente: false,
         )
         .first;
 

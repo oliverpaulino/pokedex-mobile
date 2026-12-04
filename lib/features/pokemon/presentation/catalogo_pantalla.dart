@@ -8,6 +8,8 @@ import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.
 
 import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
+import '../domain/catalog_load.dart';
+import 'catalogo_error_banner.dart';
 import 'catalogo_provider.dart';
 
 class CatalogoPantalla extends ConsumerStatefulWidget {
@@ -20,7 +22,6 @@ class CatalogoPantalla extends ConsumerStatefulWidget {
 class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
   final TextEditingController _busquedaController = TextEditingController();
 
-  bool _cargado = false;
   bool _preferenciasListas = false;
 
   Timer? _debounce;
@@ -61,12 +62,30 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
   @override
   void initState() {
     super.initState();
-    if (!_cargado) {
-      _cargado = true;
-      Future<void>.microtask(() => ref.read(catalogLoaderProvider).load());
-      // Restaurar las preferencias desde SQLite.
-    }
+    // La sincronizacion automatica (inicio/reconexion/intervalo) la coordina
+    // CatalogSyncScheduler. Aqui solo restauramos preferencias locales.
     unawaited(_restaurarPreferencias());
+  }
+
+  Future<void> _actualizarCatalogo() async {
+    // Fuerza la sincronizacion; la lista sigue mostrando lo que ya hay en
+    // SQLite mientras la red trabaja.
+    await ref.read(catalogLoaderProvider).load();
+  }
+
+  Widget _refrescable(Widget child) {
+    return RefreshIndicator(
+      onRefresh: _actualizarCatalogo,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(
+            height: constraints.maxHeight,
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -87,10 +106,11 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
         filtros.tipoId != null ||
         filtros.generacionId != null;
     final carga = ref.watch(catalogLoadStatusProvider);
+    final load = carga.asData?.value ?? const CatalogLoadInfo();
 
 // Solo sabemos que el catálogo se completó cuando
 // existe una sincronización completa registrada.
-    final catalogoIncompleto = carga.asData?.value.lastSuccessAt == null;
+    final catalogoIncompleto = load.lastSuccessAt == null;
 
     Widget contenido;
 
@@ -102,101 +122,109 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
 
       // 2. Estado vacio
     } else if (estado.status == CatalogoStatus.empty) {
-      contenido = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              hayFiltrosActivos
-                  ? 'No hay coincidencias entre los Pokémon descargados '
-                  'para esta búsqueda o estos filtros.'
-                  : 'Todavía no hay Pokémon guardados',
-              textAlign: TextAlign.center,
-            ),
-            if (!hayFiltrosActivos) ...[
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () {
-                  ref.invalidate(catalogoStreamProvider(busqueda));
-                },
-                child: const Text('Reintentar'),
+      contenido = _refrescable(
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                hayFiltrosActivos
+                    ? 'No hay coincidencias entre los Pokémon descargados '
+                    'para esta búsqueda o estos filtros.'
+                    : 'Todavía no hay Pokémon guardados',
+                textAlign: TextAlign.center,
               ),
+              if (!hayFiltrosActivos &&
+                  load.status != CatalogLoadStatus.failed) ...[
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: _actualizarCatalogo,
+                  child: const Text('Reintentar'),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
       // 3. Estado de error
     } else if (estado.status == CatalogoStatus.error) {
-      contenido = Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              estado.message ?? 'Ocurrió un error',
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton(
-              onPressed: () {
-                ref.invalidate(
-                  catalogoStreamProvider(busqueda),
-                );
-              },
-              child: const Text('Reintentar'),
-            ),
-          ],
+      contenido = _refrescable(
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                estado.message ?? 'Ocurrió un error',
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton(
+                onPressed: () {
+                  ref.invalidate(
+                    catalogoStreamProvider(busqueda),
+                  );
+                },
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
         ),
       );
 
       // 4. Estado de exito
     } else {
-      contenido = ListView.builder(
-        key: const Key('lista_pokemon'),
-        itemCount: estado.pokemons.length,
-        itemBuilder: (context, index) {
-          final pokemon = estado.pokemons[index];
+      contenido = RefreshIndicator(
+        onRefresh: _actualizarCatalogo,
+        child: ListView.builder(
+          key: const Key('lista_pokemon'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: estado.pokemons.length,
+          itemBuilder: (context, index) {
+            final pokemon = estado.pokemons[index];
 
-          return Card(
-            child: ListTile(
-              leading: SizedBox(
-                width: 60,
-                height: 60,
-                child: pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
-                    ? CachedNetworkImage(
-                  imageUrl: pokemon.imageUrl!,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(),
+            return Card(
+              child: ListTile(
+                leading: SizedBox(
+                  width: 60,
+                  height: 60,
+                  child:
+                      pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: pokemon.imageUrl!,
+                              fit: BoxFit.contain,
+                              placeholder: (context, url) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  const Icon(Icons.catching_pokemon),
+                            )
+                          : const Icon(Icons.catching_pokemon),
+                ),
+                title: Text(
+                  pokemon.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
                   ),
-                  errorWidget: (context, url, error) =>
-                  const Icon(Icons.catching_pokemon),
-                )
-                    : const Icon(Icons.catching_pokemon),
-              ),
-              title: Text(
-                pokemon.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '#${pokemon.number.toString().padLeft(4, '0')}',
+                    ),
+                    Wrap(
+                      spacing: 5,
+                      children: pokemon.types.map((tipo) {
+                        return Chip(
+                          label: Text(tipo.name),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '#${pokemon.number.toString().padLeft(4, '0')}',
-                  ),
-                  Wrap(
-                    spacing: 5,
-                    children: pokemon.types.map((tipo) {
-                      return Chip(
-                        label: Text(tipo.name),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 
@@ -222,6 +250,11 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       )
           : Column(
         children: [
+          if (load.status == CatalogLoadStatus.failed)
+            CatalogoErrorBanner(
+              info: load,
+              onRetry: () => ref.read(catalogLoaderProvider).load(),
+            ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(

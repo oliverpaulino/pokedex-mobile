@@ -44,8 +44,8 @@ void main() {
     );
   });
 
-  test('La base usa la version 2', ()  {
-    expect(db.schemaVersion, 2);
+  test('La base usa la version 3', ()  {
+    expect(db.schemaVersion, 3);
   });
 
   test('sync_metadata conserva las columnas del modelo conceptual', () async {
@@ -64,6 +64,8 @@ void main() {
         'status',
         'last_success_at',
         'cursor_or_offset',
+        'last_error_code',
+        'last_error_message',
       ]),
     );
   });

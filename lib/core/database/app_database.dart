@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'pokedex'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +42,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.deleteTable('sync_metadata');
             await m.createTable(syncMetadata);
+          } else if (from < 3) {
+            await m.addColumn(syncMetadata, syncMetadata.lastErrorCode);
+            await m.addColumn(syncMetadata, syncMetadata.lastErrorMessage);
           }
         },
         beforeOpen: (details) async {

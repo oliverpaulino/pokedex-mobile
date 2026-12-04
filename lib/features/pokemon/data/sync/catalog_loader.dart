@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
+import '../../domain/catalog_load.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
+import '../../domain/sync_policy.dart';
 import '../sync/catalog_load_store.dart';
 import '../dto/pokemon_catalog_dto.dart';
 import '../mappers/pokemon_mapper.dart';
@@ -15,7 +20,10 @@ class CatalogLoader {
   final int pageSize;
   final int maxAttempts;
   final Duration initialBackoff;
+  final Future<void> Function(Duration) sleep;
+  final int Function(int max) randomInt;
   final DateTime Function() now;
+  final SyncPolicy policy;
 
   Future<void>? _activeLoad;
 
@@ -27,9 +35,31 @@ class CatalogLoader {
     this.pageSize = 20,
     this.maxAttempts = 3,
     this.initialBackoff = const Duration(milliseconds: 1000),
+    Future<void> Function(Duration)? sleep,
+    int Function(int max)? randomInt,
     this.now = DateTime.now,
-  });
+    this.policy = SyncPolicy.standard,
+  })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
+        randomInt = randomInt ?? Random().nextInt;
 
+  /// Carga solo si el catalogo no tiene una sincronizacion exitosa vigente.
+  /// Tambien reintenta cuando la ultima operacion fallo.
+  Future<void> loadIfStale({DateTime? now}) async {
+    final info = await store.read();
+    final stale = policy.isCatalogStale(
+      info.lastSuccessAt,
+      now: now ?? this.now(),
+    );
+
+    if (!stale && info.status != CatalogLoadStatus.failed) {
+      return;
+    }
+
+    await load();
+  }
+
+  /// Fuerza una sincronizacion completa. Es single-flight: si ya hay una
+  /// carga en curso, comparte esa misma operacion.
   Future<void> load() {
     final active = _activeLoad;
     if (active != null) {
@@ -72,10 +102,20 @@ class CatalogLoader {
       }
 
       await store.markSuccess(now());
-    } on AppFailure {
-      await store.markFailed();
-    } catch (_) {
-      await store.markFailed();
+    } on AppFailure catch (failure) {
+      debugPrint(
+        'Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
+      );
+      await store.markFailed(
+        errorCode: failure.code,
+        errorMessage: failure.message,
+      );
+    } catch (error) {
+      debugPrint('Sincronización fallida: $error');
+      await store.markFailed(
+        errorCode: 'unknown',
+        errorMessage: error.toString(),
+      );
     }
   }
 
@@ -95,7 +135,19 @@ class CatalogLoader {
         if (!canRetry) {
           rethrow;
         }
-        await Future<void>.delayed(backoff);
+
+        final delay = _retryDelay(backoff);
+        debugPrint(
+          '${failure.runtimeType}: ${failure.message}. '
+          'Reintento ${attempt + 1}/$maxAttempts en '
+          '${delay.inMilliseconds}ms (backoff + jitter)',
+        );
+        await store.markWaitingRetry(
+          errorCode: failure.code,
+          errorMessage: failure.message,
+        );
+        await sleep(delay);
+        await store.markRunning();
         backoff *= 2;
       }
     }
@@ -103,9 +155,19 @@ class CatalogLoader {
     throw const UnknownFailure();
   }
 
+  /// Jitter del 50–100 %: nunca espera 0 y evita que varias cargas vuelvan
+  /// a coincidir exactamente después de la misma interrupción.
+  Duration _retryDelay(Duration backoff) {
+    final milliseconds = backoff.inMilliseconds;
+    final lower = milliseconds ~/ 2;
+    final span = milliseconds - lower + 1;
+    return Duration(milliseconds: lower + randomInt(span));
+  }
+
   bool _isRetryable(AppFailure failure) {
     return failure is NetworkFailure ||
         failure is TimeoutFailure ||
-        failure is RateLimitFailure;
+        failure is RateLimitFailure ||
+        failure is GraphqlFailure;
   }
 }
