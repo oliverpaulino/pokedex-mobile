@@ -6,6 +6,7 @@ import 'package:pokedex/features/pokemon/data/sync/catalogo_preferencias_store.d
 import '../core/database/app_database.dart';
 import '../features/pokemon/data/sync/catalog_load_store.dart';
 import '../features/pokemon/data/sync/catalog_loader.dart';
+import '../features/pokemon/data/sync/catalog_sync_scheduler.dart';
 import '../features/pokemon/data/sync/connection_checker.dart';
 import '../features/pokemon/data/mappers/pokemon_mapper.dart';
 import '../features/pokemon/data/sync/pokemon_detail_local_repository.dart';
@@ -66,6 +67,26 @@ final catalogLoaderProvider = Provider<CatalogLoader>((ref) {
 
 final catalogLoadStatusProvider = StreamProvider<CatalogLoadInfo>((ref) {
   return ref.watch(catalogLoadStoreProvider).watch();
+});
+
+/// Coordina los disparadores automaticos: inicio, reconexion e intervalo.
+/// El pull-to-refresh y los botones llaman a `CatalogLoader.load()`.
+final catalogSyncSchedulerProvider = Provider<CatalogSyncScheduler>((ref) {
+  final scheduler = CatalogSyncScheduler(
+    loader: ref.watch(catalogLoaderProvider),
+  );
+
+  ref.listen(connectionStatusProvider, (previous, next) {
+    final status = next.asData?.value;
+    if (status != null) {
+      scheduler.handleConnection(status);
+    }
+  });
+
+  scheduler.start();
+  ref.onDispose(scheduler.dispose);
+
+  return scheduler;
 });
 
 final connectionStatusProvider = StreamProvider<ConnectionStatus>((ref) {

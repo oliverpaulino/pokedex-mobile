@@ -52,12 +52,23 @@ Definidas en `pubspec.yaml`:
 - Carga paginada del catálogo desde `offset = 0` (páginas de 20) hasta cubrir
   `totalCount`, **siempre reiniciando** (sin reanudación por offset) y guardando
   con **upsert** idempotente en SQLite.
-- Estados persistidos: `pending`, `running`, `waitingRetry`, `success`, `failed`
-  con `lastSuccessAt`.
+- Disparadores: **inicio**, **reconexión**, **intervalo de 15 min** y
+  **pull-to-refresh/botón**. Los automáticos usan `loadIfStale()`; los manuales
+  fuerzan la carga.
+- **Vigencia:** catálogo y detalle vencen a las **24 h** (`SyncPolicy`); también
+  se considera desactualizado lo que nunca sincronizó o cuya última operación
+  falló.
+- Estados persistidos por recurso en `sync_metadata`: catálogo
+  (`pokemon_catalog`) y detalle (`pokemon_detail:<id>`), con `lastSuccessAt`,
+  estado y último error.
 - Reintentos: hasta **3 intentos** para fallos de red, timeout, rate limit y
   GraphQL. Backoff exponencial con jitter del 50–100 % del retardo base y
   registro en consola con prefijo `[PA-08]`.
 - `waitingRetry` se persiste durante la espera y `failed` al agotar los intentos.
+- Catálogo y detalle son **single-flight** por recurso: auto, periódico, manual
+  y refresco por ID comparten la operación en curso y no duplican red.
+- El detalle se lee siempre de Drift; al abrirlo se refresca en segundo plano
+  solo si venció, y la respuesta se valida/persiste antes de emitirse a la UI.
 - **PA-08:** cambiar `graphqlUnavailability` a `true` en
   `lib/core/network/network_config.dart` y reconstruir para simular API caída
   con red activa. El indicador sigue mostrando **Servicio no disponible**.
@@ -79,7 +90,7 @@ consecuencias de forma breve:
 ## Limitaciones conocidas del avance
 
 - La carga siempre reinicia desde `offset = 0`; no hay reanudación por cursor (ADR-003).
-- La reconexión se resuelve con el botón **Reintentar**; el disparo automático queda para la entrega final (ADR-003).
+- La búsqueda por texto es local sobre el catálogo ya sincronizado; no dispara una consulta remota específica.
 - El health check corre cada 30 s, por lo que puede haber un breve retardo en el indicador (ADR-004).
 
 ## Historial de commits

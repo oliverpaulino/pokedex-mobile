@@ -8,31 +8,102 @@ import '../../domain/entities.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_detail.dart';
 import '../../domain/pokemon_detail_repository.dart';
+import '../../domain/sync_policy.dart';
 import '../dto/pokemon_detail_dto.dart';
 import '../mappers/pokemon_detail_mapper.dart';
 import '../remote/pokemon_detail_remote_data_source.dart';
+import 'detail_sync_store.dart';
 
 /// Unico punto de entrada del detalle: remoto para refrescar, Drift para leer.
 class PokemonDetailLocalRepository implements PokemonDetailRepository {
   final AppDatabase db;
   final PokemonDetailRemoteDataSource remote;
   final PokemonDetailMapper mapper;
+  final DetailSyncStore syncStore;
+  final SyncPolicy policy;
+  final DateTime Function() now;
 
-  const PokemonDetailLocalRepository({
+  final Map<int, Future<PokemonDetail>> _activeRefreshes = {};
+
+  PokemonDetailLocalRepository({
     required this.db,
     required this.remote,
+    DetailSyncStore? syncStore,
     this.mapper = const PokemonDetailMapper(),
-  });
+    this.policy = SyncPolicy.standard,
+    this.now = DateTime.now,
+  }) : syncStore = syncStore ?? DetailSyncStore(db);
 
   @override
-  Future<PokemonDetail> refreshDetail(int id) async {
+  Future<PokemonDetail> refreshDetail(int id) {
+    final active = _activeRefreshes[id];
+    if (active != null) {
+      return active;
+    }
+
+    late final Future<PokemonDetail> future;
+    future = _runRefresh(id).whenComplete(() {
+      if (identical(_activeRefreshes[id], future)) {
+        _activeRefreshes.remove(id);
+      }
+    });
+    _activeRefreshes[id] = future;
+    return future;
+  }
+
+  @override
+  Future<PokemonDetail?> refreshDetailIfStale(int id) async {
     if (id <= 0) {
       throw const ValidationFailure('El id del Pokemon debe ser mayor que cero');
     }
 
-    final dto = await remote.fetchDetail(id: id);
-    await saveDetail(dto);
-    return mapper.toEntity(dto);
+    final info = await syncStore.read(id);
+    final fresh = !policy.isDetailStale(
+      info.lastSuccessAt,
+      now: now(),
+    );
+
+    // running suele ser un estado residual de un cierre inesperado: se
+    // reintenta. failed también se reintenta aunque lastSuccess sea reciente.
+    if (fresh && !info.isFailed && !info.isRunning) {
+      return null;
+    }
+
+    return refreshDetail(id);
+  }
+
+  Future<PokemonDetail> _runRefresh(int id) async {
+    if (id <= 0) {
+      throw const ValidationFailure('El id del Pokemon debe ser mayor que cero');
+    }
+
+    await syncStore.markRunning(id);
+
+    try {
+      final dto = await remote.fetchDetail(id: id);
+      await saveDetail(dto);
+      await syncStore.markSuccess(id, now());
+      return mapper.toEntity(dto);
+    } on AppFailure catch (failure) {
+      await syncStore.markFailed(
+        id,
+        errorCode: failure.code,
+        errorMessage: failure.message,
+      );
+      rethrow;
+    } catch (error) {
+      await syncStore.markFailed(
+        id,
+        errorCode: 'unknown',
+        errorMessage: error.toString(),
+      );
+      rethrow;
+    }
+  }
+
+  @override
+  Stream<DateTime?> watchLastSync(int id) {
+    return syncStore.watch(id).map((info) => info.lastSuccessAt);
   }
 
   /// Guarda una respuesta ya validada. Upsert transaccional por claves de

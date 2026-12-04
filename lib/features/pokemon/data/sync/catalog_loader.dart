@@ -3,8 +3,10 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../domain/catalog_load.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
+import '../../domain/sync_policy.dart';
 import '../sync/catalog_load_store.dart';
 import '../dto/pokemon_catalog_dto.dart';
 import '../mappers/pokemon_mapper.dart';
@@ -21,6 +23,7 @@ class CatalogLoader {
   final Future<void> Function(Duration) sleep;
   final int Function(int max) randomInt;
   final DateTime Function() now;
+  final SyncPolicy policy;
 
   Future<void>? _activeLoad;
 
@@ -35,9 +38,28 @@ class CatalogLoader {
     Future<void> Function(Duration)? sleep,
     int Function(int max)? randomInt,
     this.now = DateTime.now,
+    this.policy = SyncPolicy.standard,
   })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
         randomInt = randomInt ?? Random().nextInt;
 
+  /// Carga solo si el catalogo no tiene una sincronizacion exitosa vigente.
+  /// Tambien reintenta cuando la ultima operacion fallo.
+  Future<void> loadIfStale({DateTime? now}) async {
+    final info = await store.read();
+    final stale = policy.isCatalogStale(
+      info.lastSuccessAt,
+      now: now ?? this.now(),
+    );
+
+    if (!stale && info.status != CatalogLoadStatus.failed) {
+      return;
+    }
+
+    await load();
+  }
+
+  /// Fuerza una sincronizacion completa. Es single-flight: si ya hay una
+  /// carga en curso, comparte esa misma operacion.
   Future<void> load() {
     final active = _activeLoad;
     if (active != null) {
@@ -82,14 +104,14 @@ class CatalogLoader {
       await store.markSuccess(now());
     } on AppFailure catch (failure) {
       debugPrint(
-        '[PA-08] Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
+        'Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
       );
       await store.markFailed(
         errorCode: failure.code,
         errorMessage: failure.message,
       );
     } catch (error) {
-      debugPrint('[PA-08] Sincronización fallida: $error');
+      debugPrint('Sincronización fallida: $error');
       await store.markFailed(
         errorCode: 'unknown',
         errorMessage: error.toString(),
@@ -116,7 +138,7 @@ class CatalogLoader {
 
         final delay = _retryDelay(backoff);
         debugPrint(
-          '[PA-08] ${failure.runtimeType}: ${failure.message}. '
+          '${failure.runtimeType}: ${failure.message}. '
           'Reintento ${attempt + 1}/$maxAttempts en '
           '${delay.inMilliseconds}ms (backoff + jitter)',
         );
