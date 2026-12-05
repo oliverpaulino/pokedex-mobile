@@ -22,11 +22,12 @@ class GraphqlFailureMapper {
         .toList(growable: false);
 
     final isRateLimit = codes.any(
-      (code) =>
-          code == 'rate_limit' ||
-          code == 'rate-limit' ||
-          code == 'too_many_requests',
-    ) || mensajes.any(_isRateLimitMessage);
+          (code) =>
+              code == 'rate_limit' ||
+              code == 'rate-limit' ||
+              code == 'too_many_requests',
+        ) ||
+        mensajes.any(_isRateLimitMessage);
 
     if (isRateLimit) {
       return const RateLimitFailure();

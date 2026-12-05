@@ -1,3 +1,4 @@
+
 # Pokédex (Flutter)
 
 Aplicación Flutter de catálogo Pokémon con enfoque offline-first: consulta el
@@ -35,6 +36,7 @@ Definidas en `pubspec.yaml`:
 | `ferry`, `ferry_flutter`, `gql_http_link` | Cliente GraphQL tipado para consultar PokeAPI y mapear respuestas generadas. |
 | `go_router` | Enrutamiento declarativo (base para navegación de la app). |
 | `cached_network_image` | Carga y caché de imágenes de Pokémon. |
+| `connectivity_plus` | Detección de interfaces de red y cambios de conectividad, complementada con un health check real de GraphQL. |
 | `flutter_localizations` | Soporte de localización de Flutter. |
 | Dev: `drift_dev`, `ferry_generator`, `build_runner`, `gql_exec`, `flutter_lints`, `flutter_test` | Generación de código (Drift/Ferry) y calidad/pruebas. |
 
@@ -45,7 +47,7 @@ Definidas en `pubspec.yaml`:
   - Aplicación: `lib/features/pokemon/data/remote/pokemon_remote_data_source.dart`
     (`.timeout(timeout)` en cada solicitud del catálogo).
 - **Health check de conectividad:** `5 s` al consultar `fetchCatalog(limit: 1, offset: 0)`
-  (`lib/features/pokemon/data/connection_checker.dart`).
+  (`lib/features/pokemon/data/sync/connection_checker.dart`).
 
 ## Estrategia de sincronización (offline-first)
 
@@ -63,17 +65,44 @@ Definidas en `pubspec.yaml`:
   estado y último error.
 - Reintentos: hasta **3 intentos** para fallos de red, timeout, rate limit y
   GraphQL. Backoff exponencial con jitter del 50–100 % del retardo base y
-  registro en consola con prefijo `[PA-08]`.
+  registro en consola.
 - `waitingRetry` se persiste durante la espera y `failed` al agotar los intentos.
 - Catálogo y detalle son **single-flight** por recurso: auto, periódico, manual
-  y refresco por ID comparten la operación en curso y no duplican red.
-- El detalle se lee siempre de Drift; al abrirlo se refresca en segundo plano
-  solo si venció, y la respuesta se valida/persiste antes de emitirse a la UI.
+  y refresco por ID comparten la operación en curso para un mismo recurso.
+- El detalle se lee siempre de Drift; puede refrescarse en segundo plano
+  al abrirlo, y la respuesta se valida/persiste antes de emitirse a la UI.
 - **PA-08:** cambiar `graphqlUnavailability` a `true` en
   `lib/core/network/network_config.dart` y reconstruir para simular API caída
-  con red activa. El indicador sigue mostrando **Servicio no disponible**.
+  con red activa. El indicador muestra **Servicio no disponible**.
 - Detalle: [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) y
   [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md).
+
+## Indicador global de conectividad
+
+El indicador distingue cuatro estados principales:
+
+- **Online:** servicio GraphQL disponible.
+- **Offline:** no se detectan interfaces de red disponibles.
+- **Servicio no disponible:** existe una interfaz de red activa,
+  pero la consulta GraphQL falla.
+- **Sincronizando:** existen operaciones activas de actualización
+  y no hay un fallo de disponibilidad conocido.
+
+La disponibilidad se verifica al iniciar, ante cambios de red y
+periódicamente cada 30 segundos mediante una consulta GraphQL real.
+
+Los fallos remotos se notifican inmediatamente al monitor.
+La recuperación requiere una segunda comprobación después de
+2 segundos, aplicando histéresis para reducir el parpadeo.
+
+El contador reactivo de sincronizaciones activas incluye tanto
+el catálogo como los detalles individuales.
+
+Una barra de progreso indeterminada proporciona retroalimentación
+durante la sincronización sin bloquear la navegación.
+
+Para más información, consultar
+[ADR-004](docs/adr/ADR-004-indicador-conectividad.md).
 
 ## Decisiones arquitectónicas (ADR)
 
@@ -85,13 +114,15 @@ consecuencias de forma breve:
 | [ADR-001](docs/adr/ADR-001-arquitectura-por-capas.md) | Capas por funcionalidad y base local como fuente de verdad de la interfaz. |
 | [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) | GraphQL con Ferry, paginación `limit`/`offset`, timeout y errores traducidos. |
 | [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md) | Carga simple: reinicia en `offset = 0`, guarda con upsert y reintenta con backoff. |
-| [ADR-004](docs/adr/ADR-004-indicador-conectividad.md) | Indicador con health check real a la API, sin plugin de red del sistema. |
+| [ADR-004](docs/adr/ADR-004-indicador-conectividad.md) | Indicador con detección de red, health check real de GraphQL, histéresis y contador de sincronizaciones activas. |
 
 ## Limitaciones conocidas del avance
 
 - La carga siempre reinicia desde `offset = 0`; no hay reanudación por cursor (ADR-003).
 - La búsqueda por texto es local sobre el catálogo ya sincronizado; no dispara una consulta remota específica.
-- El health check corre cada 30 s, por lo que puede haber un breve retardo en el indicador (ADR-004).
+- Una caída silenciosa del servicio puede no detectarse hasta una solicitud
+  remota o el siguiente health check.
+- Una interfaz de red activa no garantiza acceso efectivo a Internet.
 
 ## Historial de commits
 

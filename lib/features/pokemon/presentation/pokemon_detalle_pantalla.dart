@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -34,7 +33,6 @@ class PokemonDetallePantalla extends ConsumerStatefulWidget {
 
 class _PokemonDetallePantallaState
     extends ConsumerState<PokemonDetallePantalla> {
-
   bool _actualizando = false;
   String? _errorActualizacion;
 
@@ -62,21 +60,18 @@ class _PokemonDetallePantallaState
       await ref
           .read(pokemonDetailRepositoryProvider)
           .refreshDetail(widget.pokemonId);
-
     } on AppFailure catch (error) {
       if (!mounted) return;
 
       setState(() {
         _errorActualizacion = error.message;
       });
-
     } catch (_) {
       if (!mounted) return;
 
       setState(() {
         _errorActualizacion = 'No se pudo actualizar el Pokémon';
       });
-
     } finally {
       // Finalizar la actualización, incluso si ocurrió un error.
       if (mounted) {
@@ -108,11 +103,10 @@ class _PokemonDetallePantallaState
     );
   }
 
-
   Widget _mostrarImagen(
-      String? imageUrl,
-      String? spriteUrl,
-      ) {
+    String? imageUrl,
+    String? spriteUrl,
+  ) {
     if (imageUrl == null || imageUrl.isEmpty) {
       return _mostrarSprite(spriteUrl);
     }
@@ -129,25 +123,22 @@ class _PokemonDetallePantallaState
     );
   }
 
-
-
   Widget _mostrarIdentidad(
-      String nombre,
-      int numero,
-      List<PokemonType> tipos, {
-        String? imageUrl,
-        String? spriteUrl,
-        PokemonDetailStats? stats,
-        List<PokemonAbility> abilities = const [],
-        List<PokemonEvolution>? evolutions,
-        List<PokemonMove> moves = const [],
-        Map<String, double> multiplicadores = const {},
-      }) {
+    String nombre,
+    int numero,
+    List<PokemonType> tipos, {
+    String? imageUrl,
+    String? spriteUrl,
+    PokemonDetailStats? stats,
+    List<PokemonAbility> abilities = const [],
+    List<PokemonEvolution>? evolutions,
+    List<PokemonMove> moves = const [],
+    Map<String, double> multiplicadores = const {},
+  }) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (_actualizando)
-          const LinearProgressIndicator(),
+        if (_actualizando) const LinearProgressIndicator(),
 
         if (_errorActualizacion != null) ...[
           Text(_errorActualizacion!),
@@ -181,7 +172,6 @@ class _PokemonDetallePantallaState
           }).toList(),
         ),
 
-
 // Estadísticas base.
         const SizedBox(height: 24),
 
@@ -200,7 +190,6 @@ class _PokemonDetallePantallaState
         else
           PokemonAbilitiesWidget(abilities: abilities),
 
-
 // Evoluciones.
         const SizedBox(height: 24),
 
@@ -211,7 +200,6 @@ class _PokemonDetallePantallaState
         else
           const Text('Evoluciones no disponibles'),
 
-
 // Movimientos.
         const SizedBox(height: 24),
 
@@ -219,7 +207,6 @@ class _PokemonDetallePantallaState
           const Text('Cargando movimientos...')
         else
           PokemonMovesWidget(moves: moves),
-
 
         // Debilidades y resistencias.
         const SizedBox(height: 24),
@@ -254,7 +241,6 @@ class _PokemonDetallePantallaState
           ),
         ),
       ),
-
       body: detalle.when(
         loading: () {
           final local = widget.pokemonLocal;
@@ -273,7 +259,6 @@ class _PokemonDetallePantallaState
             child: CircularProgressIndicator(),
           );
         },
-
         error: (error, stackTrace) {
           debugPrint('Error leyendo detalle local: $error');
 
@@ -289,7 +274,6 @@ class _PokemonDetallePantallaState
             );
           }
 
-
           return Center(
             child: ElevatedButton(
               onPressed: () {
@@ -302,7 +286,6 @@ class _PokemonDetallePantallaState
             ),
           );
         },
-
         data: (pokemon) {
           if (pokemon != null) {
             return _mostrarIdentidad(
@@ -330,7 +313,6 @@ class _PokemonDetallePantallaState
               local.types,
               imageUrl: local.imageUrl,
               spriteUrl: local.spriteUrl,
-
             );
           }
 
@@ -348,8 +330,7 @@ class _PokemonDetallePantallaState
                   'Pokémon no disponible entre los datos descargados',
                   textAlign: TextAlign.center,
                 ),
-                if (_errorActualizacion != null)
-                  Text(_errorActualizacion!),
+                if (_errorActualizacion != null) Text(_errorActualizacion!),
                 ElevatedButton(
                   onPressed: _actualizarDetalle,
                   child: const Text('Reintentar'),
@@ -359,8 +340,6 @@ class _PokemonDetallePantallaState
           );
         },
       ),
-
-
     );
   }
 }

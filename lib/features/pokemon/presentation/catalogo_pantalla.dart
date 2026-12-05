@@ -38,7 +38,6 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
     });
   }
 
-
   Future<void> _abrirPokemonPorId() async {
     String texto = '';
     final formulario = GlobalKey<FormState>();
@@ -100,7 +99,6 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       ),
     );
   }
-
 
   Future<void> _restaurarPreferencias() async {
     try {
@@ -195,7 +193,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
               Text(
                 hayFiltrosActivos
                     ? 'No hay coincidencias entre los Pokémon descargados '
-                    'para esta búsqueda o estos filtros.'
+                        'para esta búsqueda o estos filtros.'
                     : 'Todavía no hay Pokémon guardados',
                 textAlign: TextAlign.center,
               ),
@@ -246,59 +244,59 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
           itemBuilder: (context, index) {
             final pokemon = estado.pokemons[index];
 
-          return Card(
-            child: ListTile(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => PokemonDetallePantalla(
-                      pokemonId: pokemon.id,
-                      pokemonLocal: pokemon,
+            return Card(
+              child: ListTile(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PokemonDetallePantalla(
+                        pokemonId: pokemon.id,
+                        pokemonLocal: pokemon,
+                      ),
                     ),
+                  );
+                },
+                leading: SizedBox(
+                  width: 60,
+                  height: 60,
+                  child:
+                      pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: pokemon.imageUrl!,
+                              fit: BoxFit.contain,
+                              placeholder: (context, url) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  const Icon(Icons.catching_pokemon),
+                            )
+                          : const Icon(Icons.catching_pokemon),
+                ),
+                title: Text(
+                  pokemon.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
                   ),
-                );
-              },
-              leading: SizedBox(
-                width: 60,
-                height: 60,
-                child: pokemon.imageUrl != null && pokemon.imageUrl!.isNotEmpty
-                    ? CachedNetworkImage(
-                  imageUrl: pokemon.imageUrl!,
-                  fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  errorWidget: (context, url, error) =>
-                  const Icon(Icons.catching_pokemon),
-                )
-                    : const Icon(Icons.catching_pokemon),
-              ),
-              title: Text(
-                pokemon.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '#${pokemon.number.toString().padLeft(4, '0')}',
+                    ),
+                    Wrap(
+                      spacing: 5,
+                      children: pokemon.types.map((tipo) {
+                        return Chip(
+                          label: Text(tipo.name),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
               ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '#${pokemon.number.toString().padLeft(4, '0')}',
-                  ),
-                  Wrap(
-                    spacing: 5,
-                    children: pokemon.types.map((tipo) {
-                      return Chip(
-                        label: Text(tipo.name),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-
-          );
-        },
+            );
+          },
         ),
       );
     }
@@ -323,187 +321,188 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
               vertical: 6,
             ),
             child: IndicadorConectividad(),
-
           ),
         ),
       ),
       body: !_preferenciasListas
           ? const Center(
-        child: CircularProgressIndicator(),
-      )
+              child: CircularProgressIndicator(),
+            )
           : Column(
-        children: [
-          if (load.status == CatalogLoadStatus.failed)
-            CatalogoErrorBanner(
-              info: load,
-              onRetry: () => ref.read(catalogLoaderProvider).load(),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              controller: _busquedaController,
-              decoration: const InputDecoration(
-                hintText: 'Buscar por nombre o número',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: _buscarPokemon,
-            ),
-          ),
-          if (catalogoIncompleto)
-            const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Catálogo local incompleto. '
-                          'Solo se muestran los Pokémon descargados.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          SizedBox(
-            height: 60,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
               children: [
-                // Elegir el tipo.
-                DropdownButton<int?>(
-                  value: filtros.tipoId,
-                  hint: const Text('Todos los tipos'),
-                  items: [
-                    const DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text('Todos los tipos'),
-                    ),
-                    ...tiposPokemon.entries.map(
-                          (tipo) => DropdownMenuItem<int?>(
-                        value: tipo.key,
-                        child: Text(tipo.value),
-                      ),
-                    ),
-                  ],
-                  onChanged: (tipoId) {
-                    ref
-                        .read(filtrosCatalogoProvider.notifier)
-                        .cambiarTipo(tipoId);
-                  },
-                ),
-
-                const SizedBox(width: 16),
-
-                // Elegir la generacion.
-                DropdownButton<int?>(
-                  value: filtros.generacionId,
-                  hint: const Text('Todas las gen.'),
-                  items: [
-                    const DropdownMenuItem<int?>(
-                      value: null,
-                      child: Text('Todas las gen.'),
-                    ),
-                    ...List.generate(
-                      9,
-                          (index) => DropdownMenuItem<int?>(
-                        value: index + 1,
-                        child: Text('Generación ${index + 1}'),
-                      ),
-                    ),
-                  ],
-                  onChanged: (generacionId) {
-                    ref
-                        .read(filtrosCatalogoProvider.notifier)
-                        .cambiarGeneracion(generacionId);
-                  },
-                ),
-
-                const SizedBox(width: 16),
-
-                // Elegir el orden.
-                DropdownButton<OrdenPokemon>(
-                  value: filtros.orden,
-                  items: const [
-                    DropdownMenuItem(
-                      value: OrdenPokemon.numero,
-                      child: Text('Número'),
-                    ),
-                    DropdownMenuItem(
-                      value: OrdenPokemon.nombre,
-                      child: Text('Nombre A-Z'),
-                    ),
-                    DropdownMenuItem(
-                      value: OrdenPokemon.totalBase,
-                      child: Text('Total base'),
-                    ),
-                  ],
-                  onChanged: (orden) {
-                    if (orden != null) {
-                      ref
-                          .read(filtrosCatalogoProvider.notifier)
-                          .cambiarOrden(orden);
-                    }
-                  },
-                ),
-
-                const SizedBox(width: 8),
-
-                DropdownButton<bool>(
-                  value: filtros.ascendente,
-                  items: const [
-                    DropdownMenuItem(
-                      value: true,
-                      child: Text('Asc ↑'),
-                    ),
-                    DropdownMenuItem(
-                      value: false,
-                      child: Text('Desc ↓'),
-                    ),
-                  ],
-                  onChanged: (valor) {
-                    if (valor != null) {
-                      ref
-                          .read(filtrosCatalogoProvider.notifier)
-                          .cambiarDireccion(valor);
-                    }
-                  },
-                ),
-
-                const SizedBox(width: 12),
-
-                TextButton(
-                  onPressed: () {
-                    ref.read(filtrosCatalogoProvider.notifier).limpiar();
-                  },
-                  child: TextButton.icon(
-                    onPressed: () {
-                      // Evitar que una busqueda pendiente vuelva a aplicarse.
-                      _debounce?.cancel();
-
-                      // Borrar el texto visible.
-                      _busquedaController.clear();
-
-                      // Limpiar filtros y guardar los valores en SQLite.
-                      ref.read(filtrosCatalogoProvider.notifier).limpiar();
-                    },
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Limpiar'),
+                if (load.status == CatalogLoadStatus.failed)
+                  CatalogoErrorBanner(
+                    info: load,
+                    onRetry: () => ref.read(catalogLoaderProvider).load(),
                   ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: TextField(
+                    controller: _busquedaController,
+                    decoration: const InputDecoration(
+                      hintText: 'Buscar por nombre o número',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: _buscarPokemon,
+                  ),
+                ),
+                if (catalogoIncompleto)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.info_outline),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Catálogo local incompleto. '
+                            'Solo se muestran los Pokémon descargados.',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                SizedBox(
+                  height: 60,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    children: [
+                      // Elegir el tipo.
+                      DropdownButton<int?>(
+                        value: filtros.tipoId,
+                        hint: const Text('Todos los tipos'),
+                        items: [
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('Todos los tipos'),
+                          ),
+                          ...tiposPokemon.entries.map(
+                            (tipo) => DropdownMenuItem<int?>(
+                              value: tipo.key,
+                              child: Text(tipo.value),
+                            ),
+                          ),
+                        ],
+                        onChanged: (tipoId) {
+                          ref
+                              .read(filtrosCatalogoProvider.notifier)
+                              .cambiarTipo(tipoId);
+                        },
+                      ),
+
+                      const SizedBox(width: 16),
+
+                      // Elegir la generacion.
+                      DropdownButton<int?>(
+                        value: filtros.generacionId,
+                        hint: const Text('Todas las gen.'),
+                        items: [
+                          const DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text('Todas las gen.'),
+                          ),
+                          ...List.generate(
+                            9,
+                            (index) => DropdownMenuItem<int?>(
+                              value: index + 1,
+                              child: Text('Generación ${index + 1}'),
+                            ),
+                          ),
+                        ],
+                        onChanged: (generacionId) {
+                          ref
+                              .read(filtrosCatalogoProvider.notifier)
+                              .cambiarGeneracion(generacionId);
+                        },
+                      ),
+
+                      const SizedBox(width: 16),
+
+                      // Elegir el orden.
+                      DropdownButton<OrdenPokemon>(
+                        value: filtros.orden,
+                        items: const [
+                          DropdownMenuItem(
+                            value: OrdenPokemon.numero,
+                            child: Text('Número'),
+                          ),
+                          DropdownMenuItem(
+                            value: OrdenPokemon.nombre,
+                            child: Text('Nombre A-Z'),
+                          ),
+                          DropdownMenuItem(
+                            value: OrdenPokemon.totalBase,
+                            child: Text('Total base'),
+                          ),
+                        ],
+                        onChanged: (orden) {
+                          if (orden != null) {
+                            ref
+                                .read(filtrosCatalogoProvider.notifier)
+                                .cambiarOrden(orden);
+                          }
+                        },
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      DropdownButton<bool>(
+                        value: filtros.ascendente,
+                        items: const [
+                          DropdownMenuItem(
+                            value: true,
+                            child: Text('Asc ↑'),
+                          ),
+                          DropdownMenuItem(
+                            value: false,
+                            child: Text('Desc ↓'),
+                          ),
+                        ],
+                        onChanged: (valor) {
+                          if (valor != null) {
+                            ref
+                                .read(filtrosCatalogoProvider.notifier)
+                                .cambiarDireccion(valor);
+                          }
+                        },
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      TextButton(
+                        onPressed: () {
+                          ref.read(filtrosCatalogoProvider.notifier).limpiar();
+                        },
+                        child: TextButton.icon(
+                          onPressed: () {
+                            // Evitar que una busqueda pendiente vuelva a aplicarse.
+                            _debounce?.cancel();
+
+                            // Borrar el texto visible.
+                            _busquedaController.clear();
+
+                            // Limpiar filtros y guardar los valores en SQLite.
+                            ref
+                                .read(filtrosCatalogoProvider.notifier)
+                                .limpiar();
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Limpiar'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: contenido,
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: contenido,
-          ),
-        ],
-      ),
     );
   }
 }

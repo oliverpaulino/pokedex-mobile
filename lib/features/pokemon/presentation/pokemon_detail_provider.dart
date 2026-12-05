@@ -15,12 +15,12 @@ final pokemonDetailProvider =
 
   unawaited(
     repository.refreshDetailIfStale(id).then<void>(
-          (_) {},
-          onError: (Object error, StackTrace stackTrace) {
-            // La UI sigue mostrando lo que haya en Drift.
-            debugPrint('No se pudo actualizar el detalle $id: $error');
-          },
-        ),
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        // La UI sigue mostrando lo que haya en Drift.
+        debugPrint('No se pudo actualizar el detalle $id: $error');
+      },
+    ),
   );
 
   return repository.watchDetail(id);

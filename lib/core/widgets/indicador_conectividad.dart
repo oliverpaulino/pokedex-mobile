@@ -10,64 +10,94 @@ class IndicadorConectividad extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final connectionAsync = ref.watch(connectionStatusProvider);
+    final connection = ref.watch(connectionStatusProvider);
     final loadAsync = ref.watch(catalogLoadStatusProvider);
 
-    final connection =
-        connectionAsync.asData?.value ?? ConnectionStatus.checking;
     final load = loadAsync.asData?.value ?? const CatalogLoadInfo();
 
-    final isSyncing = load.status == CatalogLoadStatus.running;
+    // Contempla tanto el catálogo como los detalles individuales.
+    final isSyncing = ref.watch(syncActivityProvider) > 0;
+
     final presentation = _presentation(connection, isSyncing);
     final lastSyncText = _formatLastSync(load.lastSuccessAt);
+
     final retrySuffix = load.status == CatalogLoadStatus.waitingRetry
         ? ' · esperando reintento'
         : '';
 
+    final showProgress = isSyncing &&
+        (connection == ConnectionStatus.online ||
+            connection == ConnectionStatus.checking);
+
     return Semantics(
-      label:
-          '${presentation.label}. SQLite. Última sincronización: ${lastSyncText ?? 'sin datos'}.',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      label: '${presentation.label}. SQLite. '
+          'Última sincronización: ${lastSyncText ?? 'sin datos'}.'
+          '$retrySuffix',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(presentation.icon, size: 18, color: Colors.white),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  presentation.label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  'SQLite · Última sync: '
-                  '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (load.status == CatalogLoadStatus.failed)
-            TextButton(
-              onPressed: () {
-                ref.read(catalogLoaderProvider).load();
-              },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(
+                presentation.icon,
+                size: 18,
+                color: Colors.white,
               ),
-              child: const Text('Reintentar'),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      presentation.label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'SQLite · Última sync: '
+                      '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (load.status == CatalogLoadStatus.failed)
+                TextButton(
+                  onPressed: () {
+                    ref.read(catalogLoaderProvider).load();
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text('Reintentar'),
+                ),
+            ],
+          ),
+
+          // Reservar el mismo espacio para evitar saltos visuales.
+          const SizedBox(height: 2),
+          SizedBox(
+            height: 3,
+            child: showProgress
+                ? const LinearProgressIndicator(
+                    minHeight: 3,
+                    color: Colors.white,
+                    backgroundColor: Colors.white24,
+                  )
+                : null,
+          ),
         ],
       ),
     );
@@ -77,9 +107,10 @@ class IndicadorConectividad extends ConsumerWidget {
     ConnectionStatus connection,
     bool isSyncing,
   ) {
-    // Dimensiones separadas (conexión y sincronización): la sincronización se
-    // presenta como capa/estado principal solo cuando está en curso.
-    if (isSyncing) {
+    // Una sincronización activa no debe ocultar un fallo de conectividad.
+    if (isSyncing &&
+        (connection == ConnectionStatus.online ||
+            connection == ConnectionStatus.checking)) {
       return const _IndicatorPresentation(
         label: 'Sincronizando',
         icon: Icons.sync,
@@ -114,6 +145,7 @@ class IndicadorConectividad extends ConsumerWidget {
     if (value == null) return null;
     final local = value.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
+
     return '${two(local.day)}/${two(local.month)}/${local.year} '
         '${two(local.hour)}:${two(local.minute)}';
   }
@@ -123,5 +155,8 @@ class _IndicatorPresentation {
   final String label;
   final IconData icon;
 
-  const _IndicatorPresentation({required this.label, required this.icon});
+  const _IndicatorPresentation({
+    required this.label,
+    required this.icon,
+  });
 }

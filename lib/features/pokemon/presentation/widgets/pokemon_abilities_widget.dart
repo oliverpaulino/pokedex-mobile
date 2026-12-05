@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../domain/pokemon_detail.dart';
@@ -37,12 +36,8 @@ class PokemonAbilitiesWidget extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 12),
-
-        if (abilities.isEmpty)
-          const Text('Habilidades no disponibles'),
-
+        if (abilities.isEmpty) const Text('Habilidades no disponibles'),
         ...abilities.map((habilidad) {
           return Card(
             child: Padding(
@@ -61,7 +56,6 @@ class PokemonAbilitiesWidget extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       if (habilidad.isHidden)
                         const Chip(
                           label: Text('Oculta'),
@@ -72,9 +66,7 @@ class PokemonAbilitiesWidget extends StatelessWidget {
                         ),
                     ],
                   ),
-
                   const SizedBox(height: 8),
-
                   Text(
                     _resumirEfecto(habilidad.effectSummary),
                   ),

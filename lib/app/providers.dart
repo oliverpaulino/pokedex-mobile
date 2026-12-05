@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/features/pokemon/data/sync/catalogo_preferencias_store.dart';
 
@@ -8,6 +6,7 @@ import '../features/pokemon/data/sync/catalog_load_store.dart';
 import '../features/pokemon/data/sync/catalog_loader.dart';
 import '../features/pokemon/data/sync/catalog_sync_scheduler.dart';
 import '../features/pokemon/data/sync/connection_checker.dart';
+import '../features/pokemon/data/sync/connection_monitor.dart';
 import '../features/pokemon/data/mappers/pokemon_mapper.dart';
 import '../features/pokemon/data/sync/pokemon_detail_local_repository.dart';
 import '../features/pokemon/data/sync/pokemon_local_repository.dart';
@@ -34,6 +33,7 @@ final catalogoPreferenciasStoreProvider =
 
   return CatalogoPreferenciasStore(db);
 });
+
 // Repositorio utilizado para consultar los Pokemon.
 final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -42,12 +42,17 @@ final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
 });
 
 // Detalle: el repositorio expone refreshDetail(id) y la UI solo observa Drift.
-final pokemonDetailRepositoryProvider = Provider<PokemonDetailLocalRepository>((
-  ref,
-) {
+final pokemonDetailRepositoryProvider =
+    Provider<PokemonDetailLocalRepository>((ref) {
   return PokemonDetailLocalRepository(
     db: ref.watch(appDatabaseProvider),
     remote: ref.watch(pokemonDetailRemoteDataSourceProvider),
+    onRemoteFailure: () {
+      ref.read(connectionStatusProvider.notifier).reportFailure();
+    },
+    onActivityChanged: (delta) {
+      ref.read(syncActivityProvider.notifier).change(delta);
+    },
   );
 });
 
@@ -62,6 +67,12 @@ final catalogLoaderProvider = Provider<CatalogLoader>((ref) {
     repository: ref.watch(pokemonRepositoryProvider),
     store: ref.watch(catalogLoadStoreProvider),
     mapper: const PokemonMapper(),
+    onRemoteFailure: () {
+      ref.read(connectionStatusProvider.notifier).reportFailure();
+    },
+    onActivityChanged: (delta) {
+      ref.read(syncActivityProvider.notifier).change(delta);
+    },
   );
 });
 
@@ -77,10 +88,7 @@ final catalogSyncSchedulerProvider = Provider<CatalogSyncScheduler>((ref) {
   );
 
   ref.listen(connectionStatusProvider, (previous, next) {
-    final status = next.asData?.value;
-    if (status != null) {
-      scheduler.handleConnection(status);
-    }
+    scheduler.handleConnection(next);
   });
 
   scheduler.start();
@@ -89,31 +97,22 @@ final catalogSyncSchedulerProvider = Provider<CatalogSyncScheduler>((ref) {
   return scheduler;
 });
 
-final connectionStatusProvider = StreamProvider<ConnectionStatus>((ref) {
-  final checker = ConnectionChecker(
-    remoteDataSource: ref.watch(pokemonRemoteDataSourceProvider),
-  );
+// Estado reactivo de la disponibilidad del servicio.
+final connectionStatusProvider =
+    NotifierProvider<ConnectionMonitor, ConnectionStatus>(
+  ConnectionMonitor.new,
+);
 
-  final controller = StreamController<ConnectionStatus>();
+// Contador de operaciones de sincronización activas.
+class SyncActivity extends Notifier<int> {
+  @override
+  int build() => 0;
 
-  Future<void> emitCheck() async {
-    final status = await checker.check();
-    if (!controller.isClosed) {
-      controller.add(status);
-    }
+  void change(int delta) {
+    state += delta;
   }
+}
 
-  controller.add(ConnectionStatus.checking);
-  unawaited(emitCheck());
-
-  final timer = Timer.periodic(const Duration(seconds: 30), (_) {
-    unawaited(emitCheck());
-  });
-
-  ref.onDispose(() {
-    timer.cancel();
-    controller.close();
-  });
-
-  return controller.stream;
-});
+final syncActivityProvider = NotifierProvider<SyncActivity, int>(
+  SyncActivity.new,
+);

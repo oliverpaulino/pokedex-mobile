@@ -96,13 +96,12 @@ class FiltrosCatalogoNotifier extends Notifier<FiltrosCatalogo> {
   }
 
   void cambiarOrden(OrdenPokemon orden) {
-    _actualizar(
-      FiltrosCatalogo(
-        busqueda: state.busqueda,
-        tipoId: state.tipoId,
-        orden: orden,
-        ascendente: orden != OrdenPokemon.totalBase,
-        generacionId: state.generacionId,
+    _actualizar(FiltrosCatalogo(
+      busqueda: state.busqueda,
+      tipoId: state.tipoId,
+      orden: orden,
+      ascendente: orden != OrdenPokemon.totalBase,
+      generacionId: state.generacionId,
     ));
   }
 
@@ -118,7 +117,6 @@ class FiltrosCatalogoNotifier extends Notifier<FiltrosCatalogo> {
     );
   }
 
-
   void cambiarDireccion(bool ascendente) {
     _actualizar(
       FiltrosCatalogo(
@@ -133,9 +131,7 @@ class FiltrosCatalogoNotifier extends Notifier<FiltrosCatalogo> {
 
   void limpiar() {
     // Conservamos la busqueda, como hacia el boton anterior.
-    _actualizar(
-      const FiltrosCatalogo()
-    );
+    _actualizar(const FiltrosCatalogo());
   }
 
   // Actualizar Riverpod y guardar en SQLite.

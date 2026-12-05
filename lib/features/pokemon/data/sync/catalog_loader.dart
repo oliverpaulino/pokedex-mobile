@@ -25,6 +25,9 @@ class CatalogLoader {
   final DateTime Function() now;
   final SyncPolicy policy;
 
+  final void Function()? onRemoteFailure;
+  final void Function(int)? onActivityChanged;
+
   Future<void>? _activeLoad;
 
   CatalogLoader({
@@ -39,6 +42,8 @@ class CatalogLoader {
     int Function(int max)? randomInt,
     this.now = DateTime.now,
     this.policy = SyncPolicy.standard,
+    this.onRemoteFailure,
+    this.onActivityChanged,
   })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
         randomInt = randomInt ?? Random().nextInt;
 
@@ -77,6 +82,9 @@ class CatalogLoader {
   Future<void> _run() async {
     await store.markRunning();
 
+    // Notificar que comenzó una sincronización.
+    onActivityChanged?.call(1);
+
     try {
       var offset = 0;
       var hasMore = true;
@@ -87,6 +95,8 @@ class CatalogLoader {
 
         if (page.pokemons.isEmpty) {
           if (totalCount > offset) {
+            onRemoteFailure?.call();
+
             throw const GraphqlFailure(
               'La API devolvio una pagina vacia antes de completar el catalogo',
             );
@@ -116,10 +126,15 @@ class CatalogLoader {
         errorCode: 'unknown',
         errorMessage: error.toString(),
       );
+    } finally {
+      // Notificar que terminó, independientemente del resultado.
+      onActivityChanged?.call(-1);
     }
   }
 
-  Future<PokemonCatalogDto> _fetchPageWithRetry({required int offset}) async {
+  Future<PokemonCatalogDto> _fetchPageWithRetry({
+    required int offset,
+  }) async {
     var attempt = 0;
     var backoff = initialBackoff;
 
@@ -131,6 +146,11 @@ class CatalogLoader {
           offset: offset,
         );
       } on AppFailure catch (failure) {
+        // Informar inmediatamente al monitor de un fallo remoto.
+        if (_isRetryable(failure) || failure is UnknownFailure) {
+          onRemoteFailure?.call();
+        }
+
         final canRetry = _isRetryable(failure) && attempt < maxAttempts;
         if (!canRetry) {
           rethrow;

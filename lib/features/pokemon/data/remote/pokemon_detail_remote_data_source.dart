@@ -40,7 +40,7 @@ class PokemonDetailGraphqlRemoteDataSource
     }
 
     final request = GPokemonDetailReq(
-          (builder) => builder
+      (builder) => builder
         ..vars.id = id
         ..fetchPolicy = FetchPolicy.NetworkOnly,
     );

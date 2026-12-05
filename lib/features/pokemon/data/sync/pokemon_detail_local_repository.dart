@@ -23,6 +23,9 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   final SyncPolicy policy;
   final DateTime Function() now;
 
+  final void Function()? onRemoteFailure;
+  final void Function(int)? onActivityChanged;
+
   final Map<int, Future<PokemonDetail>> _activeRefreshes = {};
 
   PokemonDetailLocalRepository({
@@ -32,6 +35,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
     this.mapper = const PokemonDetailMapper(),
     this.policy = SyncPolicy.standard,
     this.now = DateTime.now,
+    this.onRemoteFailure,
+    this.onActivityChanged,
   }) : syncStore = syncStore ?? DetailSyncStore(db);
 
   @override
@@ -54,7 +59,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   @override
   Future<PokemonDetail?> refreshDetailIfStale(int id) async {
     if (id <= 0) {
-      throw const ValidationFailure('El id del Pokemon debe ser mayor que cero');
+      throw const ValidationFailure(
+          'El id del Pokemon debe ser mayor que cero');
     }
 
     final info = await syncStore.read(id);
@@ -74,13 +80,33 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
 
   Future<PokemonDetail> _runRefresh(int id) async {
     if (id <= 0) {
-      throw const ValidationFailure('El id del Pokemon debe ser mayor que cero');
+      throw const ValidationFailure(
+          'El id del Pokemon debe ser mayor que cero');
     }
 
     await syncStore.markRunning(id);
 
+    // Notificar que comenzó una sincronización.
+    onActivityChanged?.call(1);
+
     try {
-      final dto = await remote.fetchDetail(id: id);
+      late final PokemonDetailDto dto;
+
+      // Notificar únicamente fallos provenientes de la consulta remota.
+      try {
+        dto = await remote.fetchDetail(id: id);
+      } on AppFailure catch (failure) {
+        if (failure is NetworkFailure ||
+            failure is TimeoutFailure ||
+            failure is GraphqlFailure ||
+            failure is RateLimitFailure ||
+            failure is UnknownFailure) {
+          onRemoteFailure?.call();
+        }
+
+        rethrow;
+      }
+
       await saveDetail(dto);
       await syncStore.markSuccess(id, now());
       return mapper.toEntity(dto);
@@ -98,6 +124,9 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         errorMessage: error.toString(),
       );
       rethrow;
+    } finally {
+      // Notificar que terminó, independientemente del resultado.
+      onActivityChanged?.call(-1);
     }
   }
 
@@ -371,7 +400,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         name: row.read<String>('species_name'),
         generationId: row.readNullable<int>('species_generation_id'),
         evolutionChainId: row.readNullable<int>('evolution_chain_id'),
-        eggGroups: _decodeEggGroups(row.readNullable<String>('egg_groups_json')),
+        eggGroups:
+            _decodeEggGroups(row.readNullable<String>('egg_groups_json')),
       ),
       types: types
           .map(
