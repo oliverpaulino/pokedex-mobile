@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../features/pokemon/data/sync/connection_checker.dart';
 import '../../features/pokemon/domain/catalog_load.dart';
+import '../localization/idioma.dart';
 import '../network/network_config.dart';
 
 class IndicadorConectividad extends ConsumerWidget {
@@ -18,15 +20,30 @@ class IndicadorConectividad extends ConsumerWidget {
 
     final load = loadAsync.asData?.value ?? const CatalogLoadInfo();
 
-    // Contempla tanto el catálogo como los detalles individuales.
     final isSyncing = ref.watch(syncActivityProvider) > 0;
 
-    final presentation = _presentation(connection, isSyncing);
-    final lastSyncText = _formatLastSync(load.lastSuccessAt);
+    final presentation = _presentation(
+      context,
+      connection,
+      isSyncing,
+    );
+
+    final lastSyncText = _formatLastSync(
+      context,
+      load.lastSuccessAt,
+    );
 
     final retrySuffix = load.status == CatalogLoadStatus.waitingRetry
-        ? ' · esperando reintento'
+        ? context.tr(
+      ' · esperando reintento',
+      ' · waiting to retry',
+    )
         : '';
+
+    final lastSyncLabel = context.tr(
+      'Última sync',
+      'Last sync',
+    );
 
     final showProgress = isSyncing &&
         (connection == ConnectionStatus.online ||
@@ -34,7 +51,8 @@ class IndicadorConectividad extends ConsumerWidget {
 
     return Semantics(
       label: '${presentation.label}. SQLite. '
-          'Última sincronización: ${lastSyncText ?? 'sin datos'}.'
+          '$lastSyncLabel: '
+          '${lastSyncText ?? context.tr('sin datos', 'no data')}.'
           '$retrySuffix',
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -61,8 +79,9 @@ class IndicadorConectividad extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'SQLite · Última sync: '
-                          '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
+                      'SQLite · $lastSyncLabel: '
+                          '${lastSyncText ?? '--/--/---- --:--'}'
+                          '$retrySuffix',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -80,29 +99,44 @@ class IndicadorConectividad extends ConsumerWidget {
                   },
                   style: TextButton.styleFrom(
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                    ),
                     minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    tapTargetSize:
+                    MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text('Reintentar'),
+                  child: Text(
+                    context.tr('Reintentar', 'Retry'),
+                  ),
                 ),
               if (kDebugMode)
                 IconButton(
                   tooltip: simulateOutage
-                      ? 'Desactivar simulación de caída de API'
-                      : 'Simular caída de API',
+                      ? context.tr(
+                    'Desactivar simulación de caída de API',
+                    'Disable API outage simulation',
+                  )
+                      : context.tr(
+                    'Simular caída de API',
+                    'Simulate API outage',
+                  ),
                   isSelected: simulateOutage,
                   icon: const Icon(Icons.bug_report_outlined),
                   selectedIcon: const Icon(Icons.bug_report),
-                  color: simulateOutage ? Colors.amber : Colors.white,
+                  color: simulateOutage
+                      ? Colors.amber
+                      : Colors.white,
                   onPressed: () {
-                    ref.read(graphqlUnavailabilityProvider.notifier).toggle();
+                    ref
+                        .read(
+                      graphqlUnavailabilityProvider.notifier,
+                    )
+                        .toggle();
                   },
                 ),
             ],
           ),
-
-          // Reservar el mismo espacio para evitar saltos visuales.
           const SizedBox(height: 2),
           SizedBox(
             height: 3,
@@ -120,15 +154,15 @@ class IndicadorConectividad extends ConsumerWidget {
   }
 
   _IndicatorPresentation _presentation(
+      BuildContext context,
       ConnectionStatus connection,
       bool isSyncing,
       ) {
-    // Una sincronización activa no debe ocultar un fallo de conectividad.
     if (isSyncing &&
         (connection == ConnectionStatus.online ||
             connection == ConnectionStatus.checking)) {
-      return const _IndicatorPresentation(
-        label: 'Sincronizando',
+      return _IndicatorPresentation(
+        label: context.tr('Sincronizando', 'Syncing'),
         icon: Icons.sync,
       );
     }
@@ -139,31 +173,50 @@ class IndicadorConectividad extends ConsumerWidget {
           label: 'Online',
           icon: Icons.cloud_done,
         );
+
       case ConnectionStatus.offline:
         return const _IndicatorPresentation(
           label: 'Offline',
           icon: Icons.cloud_off,
         );
+
       case ConnectionStatus.serviceUnavailable:
-        return const _IndicatorPresentation(
-          label: 'Servicio no disponible',
+        return _IndicatorPresentation(
+          label: context.tr(
+            'Servicio no disponible',
+            'Service unavailable',
+          ),
           icon: Icons.error_outline,
         );
+
       case ConnectionStatus.checking:
-        return const _IndicatorPresentation(
-          label: 'Verificando conexión',
+        return _IndicatorPresentation(
+          label: context.tr(
+            'Verificando conexión',
+            'Checking connection',
+          ),
           icon: Icons.hourglass_top,
         );
     }
   }
 
-  String? _formatLastSync(DateTime? value) {
+  String? _formatLastSync(
+      BuildContext context,
+      DateTime? value,
+      ) {
     if (value == null) return null;
-    final local = value.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
 
-    return '${two(local.day)}/${two(local.month)}/${local.year} '
-        '${two(local.hour)}:${two(local.minute)}';
+    final local = value.toLocal();
+    final localization = MaterialLocalizations.of(context);
+
+    final fecha = localization.formatShortDate(local);
+
+    final hora = localization.formatTimeOfDay(
+      TimeOfDay.fromDateTime(local),
+      alwaysUse24HourFormat: true,
+    );
+
+    return '$fecha $hora';
   }
 }
 

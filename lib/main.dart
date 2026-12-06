@@ -1,8 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app/providers.dart';
+import 'core/localization/idioma.dart';
 import 'features/pokemon/presentation/catalogo_pantalla.dart';
 import 'features/trivia/presentation/trivia_pantalla.dart';
 
@@ -21,9 +23,18 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(catalogSyncSchedulerProvider);
 
+    final idioma = ref.watch(idiomaProvider);
+
     return MaterialApp(
       title: 'Pokédex',
       debugShowCheckedModeBanner: false,
+      locale: idioma,
+      supportedLocales: const [
+        Locale('es'),
+        Locale('en'),
+      ],
+      localizationsDelegates:
+      GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.red,
@@ -66,12 +77,12 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             _indice = indice;
           });
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.catching_pokemon),
-            label: 'Catálogo',
+            icon: const Icon(Icons.catching_pokemon),
+            label: context.tr('Catálogo', 'Catalog'),
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.quiz_outlined),
             selectedIcon: Icon(Icons.quiz),
             label: 'Trivia',

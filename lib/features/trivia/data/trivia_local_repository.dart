@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../../../core/database/app_database.dart';
@@ -24,7 +25,8 @@ class TriviaLocalRepository implements TriviaRepository {
     final pokemons = (await db.select(db.pokemons).get())
         .where(
           (pokemon) =>
-      pokemon.isDefault && pokemon.name.trim().isNotEmpty,
+      pokemon.isDefault &&
+          pokemon.name.trim().isNotEmpty,
     )
         .toList()
       ..shuffle();
@@ -46,7 +48,11 @@ class TriviaLocalRepository implements TriviaRepository {
       }
     }
 
-    if (!permitirDescarga) return preguntas;
+    if (!permitirDescarga ||
+        pokemons.length < PartidaTrivia.cantidadPreguntas ||
+        !(await _hayRed())) {
+      return preguntas;
+    }
 
     var intentos = 0;
 
@@ -78,6 +84,18 @@ class TriviaLocalRepository implements TriviaRepository {
     }
 
     return preguntas;
+  }
+
+  Future<bool> _hayRed() async {
+    try {
+      final conexiones = await Connectivity().checkConnectivity();
+
+      return conexiones.any(
+            (conexion) => conexion != ConnectivityResult.none,
+      );
+    } catch (_) {
+      return false;
+    }
   }
 
   PreguntaTrivia _crearPregunta(

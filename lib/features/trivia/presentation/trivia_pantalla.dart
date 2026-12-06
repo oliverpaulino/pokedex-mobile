@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/localization/idioma.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
 import '../../pokemon/data/sync/connection_checker.dart';
 import '../domain/trivia.dart';
@@ -29,11 +30,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   PartidaTrivia? _partida;
 
   bool _cargando = false;
-  String? _mensaje;
+  bool _errorPreparacion = false;
+  int? _cantidadDisponible;
 
   bool _guardando = false;
   bool _guardada = false;
-  String? _errorGuardado;
+  bool _errorGuardado = false;
 
   int _segundos = PartidaTrivia.segundosPorPregunta;
 
@@ -46,10 +48,11 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
     setState(() {
       _cargando = true;
-      _mensaje = null;
+      _errorPreparacion = false;
+      _cantidadDisponible = null;
       _partida = null;
       _guardada = false;
-      _errorGuardado = null;
+      _errorGuardado = false;
     });
 
     try {
@@ -67,9 +70,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
       if (preguntas.length < PartidaTrivia.cantidadPreguntas) {
         setState(() {
           _cargando = false;
-          _mensaje =
-          'Se necesitan al menos 5 Pokémon con imágenes disponibles. '
-              'Consulta más Pokémon o inténtalo con conexión.';
+          _cantidadDisponible = preguntas.length;
         });
 
         return;
@@ -87,7 +88,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
       setState(() {
         _cargando = false;
-        _mensaje = 'No se pudo preparar la partida.';
+        _errorPreparacion = true;
       });
     }
   }
@@ -104,7 +105,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
     setState(() {
       _guardando = true;
-      _errorGuardado = null;
+      _errorGuardado = false;
     });
 
     try {
@@ -123,7 +124,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
       setState(() {
         _guardando = false;
-        _errorGuardado = 'No se pudo guardar la partida.';
+        _errorGuardado = true;
       });
     }
   }
@@ -198,7 +199,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
       _segundos = _tiempoRestante;
     });
 
-    if (partida.respuestas.length == PartidaTrivia.cantidadPreguntas) {
+    if (partida.respuestas.length ==
+        PartidaTrivia.cantidadPreguntas) {
       unawaited(_guardarPartida());
     }
   }
@@ -220,7 +222,38 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
     }
   }
 
+  String? _mensajeInicio() {
+    final disponibles = _cantidadDisponible;
+    final minimo = PartidaTrivia.cantidadPreguntas;
+
+    if (disponibles != null) {
+      return context.tr(
+        'Datos insuficientes.\n'
+            'Hay $disponibles de $minimo Pokémon con imágenes disponibles.\n'
+            'Conéctate a Internet y consulta más Pokémon antes de reintentar.',
+        'Insufficient data.\n'
+            '$disponibles of $minimo Pokémon with available images were found.\n'
+            'Connect to the Internet and browse more Pokémon before retrying.',
+      );
+    }
+
+    if (_errorPreparacion) {
+      return context.tr(
+        'No se pudo preparar la partida.',
+        'Unable to prepare the game.',
+      );
+    }
+
+    return null;
+  }
+
   Widget _mostrarInicio() {
+    final mensaje = _mensajeInicio();
+
+    const cantidad = PartidaTrivia.cantidadPreguntas;
+    const segundos = PartidaTrivia.segundosPorPregunta;
+    const puntos = PartidaTrivia.puntosPorAcierto;
+
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -233,44 +266,85 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               color: Colors.indigo,
             ),
             const SizedBox(height: 20),
-            const Text(
-              '¿Quién es este Pokémon?',
+            Text(
+              context.tr(
+                '¿Quién es este Pokémon?',
+                "Who's that Pokémon?",
+              ),
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Identifica 5 Pokémon por su silueta. '
-                  'Tienes 15 segundos por pregunta.',
+            Text(
+              context.tr(
+                'Identifica $cantidad Pokémon por su silueta. '
+                    'Tienes $segundos segundos por pregunta.',
+                'Identify $cantidad Pokémon by their silhouettes. '
+                    'You have $segundos seconds per question.',
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Cada respuesta correcta vale 100 puntos.',
+            Text(
+              context.tr(
+                'Cada respuesta correcta vale $puntos puntos.',
+                'Each correct answer is worth $puntos points.',
+              ),
               textAlign: TextAlign.center,
             ),
-            if (_mensaje != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              context.tr(
+                'Puedes jugar sin Internet si tienes al menos '
+                    '$cantidad Pokémon con imágenes guardadas.',
+                'You can play offline if you have at least '
+                    '$cantidad Pokémon with saved images.',
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (mensaje != null) ...[
               const SizedBox(height: 20),
-              Text(
-                _mensaje!,
-                textAlign: TextAlign.center,
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        size: 28,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        mensaje,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _prepararPartida,
               child: Text(
-                _mensaje == null ? 'Comenzar' : 'Reintentar',
+                mensaje == null
+                    ? context.tr('Comenzar', 'Start')
+                    : context.tr('Reintentar', 'Retry'),
               ),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _abrirHistorial,
               icon: const Icon(Icons.leaderboard_outlined),
-              label: const Text('Ranking y logros'),
+              label: Text(
+                context.tr(
+                  'Ranking y logros',
+                  'Ranking and achievements',
+                ),
+              ),
             ),
           ],
         ),
@@ -279,13 +353,18 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   }
 
   Widget _mostrarCarga() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Preparando preguntas...'),
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(
+            context.tr(
+              'Preparando preguntas...',
+              'Preparing questions...',
+            ),
+          ),
         ],
       ),
     );
@@ -296,16 +375,27 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
     final respuesta = partida.respuestaActual;
     final respondida = partida.respondida;
 
+    const puntos = PartidaTrivia.puntosPorAcierto;
+
     final String resultado;
 
     if (respuesta == null) {
       resultado = '';
     } else if (respuesta.tiempoAgotado) {
-      resultado = '¡Tiempo agotado!';
+      resultado = context.tr(
+        '¡Tiempo agotado!',
+        "Time's up!",
+      );
     } else if (respuesta.correcta) {
-      resultado = '¡Respuesta correcta! +100 puntos';
+      resultado = context.tr(
+        '¡Respuesta correcta! +$puntos puntos',
+        'Correct answer! +$puntos points',
+      );
     } else {
-      resultado = 'Respuesta incorrecta';
+      resultado = context.tr(
+        'Respuesta incorrecta',
+        'Incorrect answer',
+      );
     }
 
     return ListView(
@@ -315,7 +405,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Pregunta ${partida.numeroPregunta}/'
+              '${context.tr('Pregunta', 'Question')} '
+                  '${partida.numeroPregunta}/'
                   '${PartidaTrivia.cantidadPreguntas}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
@@ -334,7 +425,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
           children: [
             const Icon(Icons.timer_outlined),
             const SizedBox(width: 8),
-            Text('$_segundos segundos'),
+            Text(
+              context.tr(
+                '$_segundos segundos',
+                '$_segundos seconds',
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -345,10 +441,13 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               : Colors.indigo,
         ),
         const SizedBox(height: 24),
-        const Text(
-          '¿Quién es este Pokémon?',
+        Text(
+          context.tr(
+            '¿Quién es este Pokémon?',
+            "Who's that Pokémon?",
+          ),
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -368,10 +467,18 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               colorBlendMode: BlendMode.srcIn,
               semanticLabel: respondida
                   ? pregunta.nombre
-                  : 'Silueta del Pokémon',
+                  : context.tr(
+                'Silueta del Pokémon',
+                'Pokémon silhouette',
+              ),
               errorBuilder: (context, error, stackTrace) {
-                return const Center(
-                  child: Text('Imagen no disponible'),
+                return Center(
+                  child: Text(
+                    context.tr(
+                      'Imagen no disponible',
+                      'Image unavailable',
+                    ),
+                  ),
                 );
               },
             ),
@@ -382,9 +489,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
           TextField(
             controller: _respuestaController,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'Nombre del Pokémon',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.tr(
+                'Nombre del Pokémon',
+                'Pokémon name',
+              ),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _responder(),
@@ -394,7 +504,9 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
             onPressed: _respuestaController.text.trim().isEmpty
                 ? null
                 : _responder,
-            child: const Text('Responder'),
+            child: Text(
+              context.tr('Responder', 'Submit answer'),
+            ),
           ),
         ] else ...[
           Text(
@@ -410,7 +522,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
           ),
           const SizedBox(height: 12),
           Text(
-            'El Pokémon es ${pregunta.nombre}',
+            context.tr(
+              'El Pokémon es ${pregunta.nombre}',
+              'The Pokémon is ${pregunta.nombre}',
+            ),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 20,
@@ -423,8 +538,14 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
             child: Text(
               partida.numeroPregunta ==
                   PartidaTrivia.cantidadPreguntas
-                  ? 'Ver resultado'
-                  : 'Siguiente pregunta',
+                  ? context.tr(
+                'Ver resultado',
+                'View result',
+              )
+                  : context.tr(
+                'Siguiente pregunta',
+                'Next question',
+              ),
             ),
           ),
         ],
@@ -433,6 +554,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   }
 
   Widget _mostrarResultado(PartidaTrivia partida) {
+    const cantidad = PartidaTrivia.cantidadPreguntas;
+
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -445,9 +568,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               color: Colors.amber,
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Partida completada',
-              style: TextStyle(
+            Text(
+              context.tr(
+                'Partida completada',
+                'Game completed',
+              ),
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
@@ -455,7 +581,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
             ),
             const SizedBox(height: 24),
             Text(
-              '${partida.puntuacion} puntos',
+              context.tr(
+                '${partida.puntuacion} puntos',
+                '${partida.puntuacion} points',
+              ),
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
@@ -464,31 +593,46 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
             ),
             const SizedBox(height: 8),
             Text(
-              '${partida.aciertos} de '
-                  '${PartidaTrivia.cantidadPreguntas} respuestas correctas',
+              context.tr(
+                '${partida.aciertos} de $cantidad respuestas correctas',
+                '${partida.aciertos} of $cantidad correct answers',
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             if (_guardando) ...[
               const CircularProgressIndicator(),
               const SizedBox(height: 12),
-              const Text('Guardando partida...'),
+              Text(
+                context.tr(
+                  'Guardando partida...',
+                  'Saving game...',
+                ),
+              ),
             ],
             if (_guardada)
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.check_circle,
                     color: Colors.green,
                   ),
-                  SizedBox(width: 8),
-                  Text('Partida guardada'),
+                  const SizedBox(width: 8),
+                  Text(
+                    context.tr(
+                      'Partida guardada',
+                      'Game saved',
+                    ),
+                  ),
                 ],
               ),
-            if (_errorGuardado != null) ...[
+            if (_errorGuardado) ...[
               Text(
-                _errorGuardado!,
+                context.tr(
+                  'No se pudo guardar la partida.',
+                  'Unable to save the game.',
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.red,
@@ -496,7 +640,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               ),
               TextButton(
                 onPressed: _guardarPartida,
-                child: const Text('Reintentar guardado'),
+                child: Text(
+                  context.tr(
+                    'Reintentar guardado',
+                    'Retry saving',
+                  ),
+                ),
               ),
             ],
             const SizedBox(height: 24),
@@ -504,7 +653,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               onPressed: _guardada
                   ? _prepararPartida
                   : null,
-              child: const Text('Volver a jugar'),
+              child: Text(
+                context.tr(
+                  'Volver a jugar',
+                  'Play again',
+                ),
+              ),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -512,7 +666,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
                   ? _abrirHistorial
                   : null,
               icon: const Icon(Icons.leaderboard_outlined),
-              label: const Text('Ranking y logros'),
+              label: Text(
+                context.tr(
+                  'Ranking y logros',
+                  'Ranking and achievements',
+                ),
+              ),
             ),
           ],
         ),
@@ -551,8 +710,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
         actions: [
+          const SelectorIdioma(),
           IconButton(
-            tooltip: 'Ranking y logros',
+            tooltip: context.tr(
+              'Ranking y logros',
+              'Ranking and achievements',
+            ),
             icon: const Icon(Icons.leaderboard_outlined),
             onPressed: !_cargando &&
                 (_partida == null ||
