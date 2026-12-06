@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -5,12 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'catalog_loader.dart';
 import 'connection_checker.dart';
 
-/// Dispara la sincronizacion del catalogo en los momentos permitidos:
-/// inicio de la app, reconexion y chequeo periodico.
-///
-/// El pull-to-refresh y el boton usan `CatalogLoader.load()` directamente
-/// (siempre fuerza). Este scheduler usa `loadIfStale()` para no repetir
-/// operaciones sobre el mismo recurso.
 class CatalogSyncScheduler {
   final CatalogLoader loader;
   final Duration interval;
@@ -25,21 +20,22 @@ class CatalogSyncScheduler {
     this.interval = const Duration(minutes: 15),
   });
 
-  /// Arranca el chequeo periodico y hace una primera comprobacion al inicio.
   void start() {
     if (_started || _disposed) {
       return;
     }
+
     _started = true;
 
-    unawaited(_syncIfStale());
+    unawaited(_sync());
 
     _timer = Timer.periodic(interval, (_) {
-      unawaited(_syncIfStale());
+      if (_lastConnection == ConnectionStatus.online) {
+        unawaited(_sync());
+      }
     });
   }
 
-  /// Se llama con cada cambio del health check. Solo actua al pasar a online.
   void handleConnection(ConnectionStatus status) {
     final previous = _lastConnection;
     _lastConnection = status;
@@ -48,19 +44,18 @@ class CatalogSyncScheduler {
       return;
     }
 
-    unawaited(_syncIfStale());
+    unawaited(_sync());
   }
 
-  Future<void> _syncIfStale() async {
+  Future<void> _sync() async {
     if (_disposed) {
       return;
     }
 
     try {
-      await loader.loadIfStale();
+      await loader.load();
     } catch (error) {
-      // El loader ya persiste los fallos de red; esto cubre errores locales.
-      debugPrint('No se pudo comprobar la vigencia: $error');
+      debugPrint('No se pudo comprobar el catálogo: $error');
     }
   }
 

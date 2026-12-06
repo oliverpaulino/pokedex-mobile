@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -12,6 +13,7 @@ import '../../domain/sync_policy.dart';
 import '../dto/pokemon_detail_dto.dart';
 import '../mappers/pokemon_detail_mapper.dart';
 import '../remote/pokemon_detail_remote_data_source.dart';
+import 'catalog_integrity.dart';
 import 'detail_sync_store.dart';
 
 /// Unico punto de entrada del detalle: remoto para refrescar, Drift para leer.
@@ -135,11 +137,12 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
     return syncStore.watch(id).map((info) => info.lastSuccessAt);
   }
 
-  /// Guarda una respuesta ya validada. Upsert transaccional por claves de
   Future<void> saveDetail(PokemonDetailDto dto) async {
     dto.validate();
 
     await db.transaction(() async {
+      await CatalogIntegrity(db).checkDetail(dto);
+
       final ahora = DateTime.now();
 
       for (final species in mapper.toSpeciesTables(dto)) {
@@ -147,8 +150,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       }
 
       await db.into(db.pokemons).insertOnConflictUpdate(
-            mapper.toPokemonTable(dto, updatedAt: ahora),
-          );
+        mapper.toPokemonTable(dto, updatedAt: ahora),
+      );
 
       for (final variant in mapper.toVariantTables(dto)) {
         await db.into(db.pokemons).insertOnConflictUpdate(variant);
@@ -158,10 +161,12 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         await db.into(db.types).insertOnConflictUpdate(type);
       }
       await (db.delete(db.pokemonTypes)
-            ..where((table) => table.pokemonId.equals(dto.id)))
+        ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
       for (final type in mapper.toPokemonTypeTables(dto)) {
-        await db.into(db.pokemonTypes).insertOnConflictUpdate(type);
+        await db.into(db.pokemonTypes).insert(
+          type,
+        );
       }
 
       final stats = mapper.toStatsTable(dto);
@@ -173,17 +178,17 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         await db.into(db.abilities).insertOnConflictUpdate(ability);
       }
       await (db.delete(db.pokemonAbilities)
-            ..where((table) => table.pokemonId.equals(dto.id)))
+        ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
       for (final ability in mapper.toPokemonAbilityTables(dto)) {
-        await db.into(db.pokemonAbilities).insertOnConflictUpdate(ability);
+        await db.into(db.pokemonAbilities).insert(ability);
       }
 
       for (final move in mapper.toMoveTables(dto)) {
         await db.into(db.moves).insertOnConflictUpdate(move);
       }
       await (db.delete(db.pokemonMoves)
-            ..where((table) => table.pokemonId.equals(dto.id)))
+        ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
       for (final move in mapper.toPokemonMoveTables(dto)) {
         await db.into(db.pokemonMoves).insertOnConflictUpdate(move);
@@ -194,11 +199,11 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         ...dto.species.chainSpecies.map((species) => species.id),
       }.toList();
       await (db.delete(db.evolutions)
-            ..where(
+        ..where(
               (table) =>
-                  table.fromSpeciesId.isIn(chainIds) |
-                  table.toSpeciesId.isIn(chainIds),
-            ))
+          table.fromSpeciesId.isIn(chainIds) |
+          table.toSpeciesId.isIn(chainIds),
+        ))
           .go();
       for (final evolution in mapper.toEvolutionTables(dto)) {
         await db.into(db.evolutions).insertOnConflictUpdate(evolution);
@@ -401,70 +406,70 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         generationId: row.readNullable<int>('species_generation_id'),
         evolutionChainId: row.readNullable<int>('evolution_chain_id'),
         eggGroups:
-            _decodeEggGroups(row.readNullable<String>('egg_groups_json')),
+        _decodeEggGroups(row.readNullable<String>('egg_groups_json')),
       ),
       types: types
           .map(
             (type) => PokemonType(
-              id: type.read<int>('id'),
-              name: type.read<String>('name'),
-            ),
-          )
+          id: type.read<int>('id'),
+          name: type.read<String>('name'),
+        ),
+      )
           .toList(growable: false),
       stats: detailStats,
       abilities: abilities
           .map(
             (ability) => PokemonAbility(
-              id: ability.read<int>('id'),
-              name: ability.read<String>('name'),
-              effectSummary: ability.readNullable<String>('effect_summary'),
-              isHidden: ability.read<bool>('is_hidden'),
-              slot: ability.read<int>('slot'),
-            ),
-          )
+          id: ability.read<int>('id'),
+          name: ability.read<String>('name'),
+          effectSummary: ability.readNullable<String>('effect_summary'),
+          isHidden: ability.read<bool>('is_hidden'),
+          slot: ability.read<int>('slot'),
+        ),
+      )
           .toList(growable: false),
       moves: moves
           .map(
             (move) => PokemonMove(
-              id: move.read<int>('id'),
-              name: move.read<String>('name'),
-              versionGroup: move.read<String>('version_group'),
-              learnMethod: move.read<String>('learn_method'),
-              levelLearned: move.read<int>('level_learned'),
-            ),
-          )
+          id: move.read<int>('id'),
+          name: move.read<String>('name'),
+          versionGroup: move.read<String>('version_group'),
+          learnMethod: move.read<String>('learn_method'),
+          levelLearned: move.read<int>('level_learned'),
+        ),
+      )
           .toList(growable: false),
       variants: variants
           .map(
             (variant) => PokemonVariant(
-              id: variant.read<int>('id'),
-              name: variant.read<String>('name'),
-              isDefault: variant.read<bool>('is_default'),
-            ),
-          )
+          id: variant.read<int>('id'),
+          name: variant.read<String>('name'),
+          isDefault: variant.read<bool>('is_default'),
+        ),
+      )
           .toList(growable: false),
       evolutions: evolutions
           .map(
             (evolution) => PokemonEvolution(
-              fromSpeciesId: evolution.read<int>('from_species_id'),
-              toSpeciesId: evolution.read<int>('to_species_id'),
-              trigger: evolution.read<String>('trigger'),
-              triggerDetail: evolution.readNullable<String>('trigger_detail'),
-              fromSpeciesName: evolution.readNullable<String>('from_name'),
-              toSpeciesName: evolution.readNullable<String>('to_name'),
-            ),
-          )
+          fromSpeciesId: evolution.read<int>('from_species_id'),
+          toSpeciesId: evolution.read<int>('to_species_id'),
+          trigger: evolution.read<String>('trigger'),
+          triggerDetail: evolution.readNullable<String>('trigger_detail'),
+          fromSpeciesName: evolution.readNullable<String>('from_name'),
+          toSpeciesName: evolution.readNullable<String>('to_name'),
+        ),
+      )
           .toList(growable: false),
       typeEfficacies: efficacies
           .map(
             (efficacy) => TypeEfficacy(
-              attackingTypeId: efficacy.read<int>('attacking_id'),
-              attackingTypeName: efficacy.read<String>('attacking_name'),
-              defendingTypeId: efficacy.read<int>('defending_id'),
-              defendingTypeName: efficacy.read<String>('defending_name'),
-              damageFactor: efficacy.read<int>('damage_factor'),
-            ),
-          )
+          attackingTypeId: efficacy.read<int>('attacking_id'),
+          attackingTypeName: efficacy.read<String>('attacking_name'),
+          defendingTypeId: efficacy.read<int>('defending_id'),
+          defendingTypeName: efficacy.read<String>('defending_name'),
+          damageFactor: efficacy.read<int>('damage_factor'),
+        ),
+      )
           .toList(growable: false),
     );
   }
@@ -481,6 +486,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       }
     } catch (_) {
       // Un valor corrupto no debe impedir leer el resto del detalle.
+      return const [];
     }
 
     return const [];
