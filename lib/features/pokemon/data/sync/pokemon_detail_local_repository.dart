@@ -202,17 +202,22 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         await db.into(db.pokemonAbilities).insert(ability);
       }
 
-      for (final move in mapper.toMoveTables(dto)) {
-        await db.into(db.moves).insertOnConflictUpdate(move);
-      }
+      await db.batch((batch) {
+        batch.insertAllOnConflictUpdate(
+          db.moves,
+          mapper.toMoveTables(dto),
+        );
 
-      await (db.delete(db.pokemonMoves)
-        ..where((table) => table.pokemonId.equals(dto.id)))
-          .go();
+        batch.deleteWhere(
+          db.pokemonMoves,
+              (table) => table.pokemonId.equals(dto.id),
+        );
 
-      for (final move in mapper.toPokemonMoveTables(dto)) {
-        await db.into(db.pokemonMoves).insertOnConflictUpdate(move);
-      }
+        batch.insertAllOnConflictUpdate(
+          db.pokemonMoves,
+          mapper.toPokemonMoveTables(dto),
+        );
+      });
 
       final chainIds = <int>{
         dto.species.id,
