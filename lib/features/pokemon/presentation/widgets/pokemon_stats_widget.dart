@@ -62,9 +62,11 @@ class PokemonStatsWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(nombre),
+              Expanded(
+                child: Text(nombre),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '$valor (${porcentaje.toStringAsFixed(1)}%)',
               ),

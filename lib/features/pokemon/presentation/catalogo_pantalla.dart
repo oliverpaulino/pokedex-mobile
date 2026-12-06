@@ -165,8 +165,10 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: SizedBox(
-            height: constraints.maxHeight,
+          child:  ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight,
+            ),
             child: child,
           ),
         ),

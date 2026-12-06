@@ -82,6 +82,7 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
 
         // Filtro por método.
         DropdownButton<String>(
+          isExpanded: true,
           value: _metodo,
           items: [
             DropdownMenuItem(
@@ -110,6 +111,7 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
 
         // Ordenación.
         DropdownButton<String>(
+          isExpanded: true,
           value: _orden,
           items: [
             DropdownMenuItem(
