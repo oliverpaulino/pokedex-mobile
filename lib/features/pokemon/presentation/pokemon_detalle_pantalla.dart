@@ -8,6 +8,7 @@ import 'package:pokedex/features/favorites/presentation/boton_favorito.dart';
 import 'package:pokedex/features/pokemon/domain/entities.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_card_compartible.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_evolutions_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_matchups_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_moves_widget.dart';
@@ -171,6 +172,7 @@ class _PokemonDetallePantallaState
           ),
         ],
 
+
         SizedBox(
           height: 220,
           child: _mostrarImagen(
@@ -182,9 +184,13 @@ class _PokemonDetallePantallaState
         if (tieneShiny)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(context.tr('Mostrar shiny', 'Show shiny')),
+            title: Text(
+              context.tr('Mostrar shiny', 'Show shiny'),
+            ),
             value: verShiny,
-            onChanged: (valor) => setState(() => _shiny = valor),
+            onChanged: (valor) {
+              setState(() => _shiny = valor);
+            },
           ),
 
         Text(
@@ -205,6 +211,37 @@ class _PokemonDetallePantallaState
             );
           }).toList(),
         ),
+
+// Botón para abrir la tarjeta compartible.
+        OutlinedButton.icon(
+          icon: const Icon(Icons.share),
+          label: Text(
+            context.tr('Compartir Pokémon', 'Share Pokémon'),
+          ),
+          onPressed: () {
+            showDialog<void>(
+              context: context,
+              builder: (context) {
+                return Dialog(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: PokemonCardCompartible(
+                      nombre: nombre,
+                      numero: numero,
+                      tipos: tipos,
+                      stats: stats,
+                      imagen: _mostrarImagen(
+                        verShiny ? arteShiny : imageUrl,
+                        verShiny ? spriteShiny : spriteUrl,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+
 
         // Selector de formas / variantes.
         if (ficha != null && ficha.variants.length > 1) ...[
