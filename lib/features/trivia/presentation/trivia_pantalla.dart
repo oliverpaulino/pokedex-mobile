@@ -8,6 +8,7 @@ import '../../../app/providers.dart';
 import '../../../core/widgets/indicador_conectividad.dart';
 import '../../pokemon/data/sync/connection_checker.dart';
 import '../domain/trivia.dart';
+import 'trivia_historial_pantalla.dart';
 import 'trivia_provider.dart';
 
 class TriviaPantalla extends ConsumerStatefulWidget {
@@ -30,10 +31,14 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   bool _cargando = false;
   String? _mensaje;
 
+  bool _guardando = false;
+  bool _guardada = false;
+  String? _errorGuardado;
+
   int _segundos = PartidaTrivia.segundosPorPregunta;
 
   Future<void> _prepararPartida() async {
-    if (_cargando) return;
+    if (_cargando || _guardando) return;
 
     _timer?.cancel();
     _reloj.stop();
@@ -43,6 +48,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
       _cargando = true;
       _mensaje = null;
       _partida = null;
+      _guardada = false;
+      _errorGuardado = null;
     });
 
     try {
@@ -83,6 +90,50 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         _mensaje = 'No se pudo preparar la partida.';
       });
     }
+  }
+
+  Future<void> _guardarPartida() async {
+    final partida = _partida;
+
+    if (partida == null ||
+        _guardando ||
+        _guardada ||
+        partida.respuestas.length != PartidaTrivia.cantidadPreguntas) {
+      return;
+    }
+
+    setState(() {
+      _guardando = true;
+      _errorGuardado = null;
+    });
+
+    try {
+      await ref
+          .read(triviaHistorialRepositoryProvider)
+          .guardar(partida);
+
+      if (!mounted) return;
+
+      setState(() {
+        _guardada = true;
+        _guardando = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _guardando = false;
+        _errorGuardado = 'No se pudo guardar la partida.';
+      });
+    }
+  }
+
+  void _abrirHistorial() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const TriviaHistorialPantalla(),
+      ),
+    );
   }
 
   void _iniciarTemporizador() {
@@ -146,6 +197,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
     setState(() {
       _segundos = _tiempoRestante;
     });
+
+    if (partida.respuestas.length == PartidaTrivia.cantidadPreguntas) {
+      unawaited(_guardarPartida());
+    }
   }
 
   void _siguientePregunta() {
@@ -167,7 +222,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
   Widget _mostrarInicio() {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -210,6 +265,12 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               child: Text(
                 _mensaje == null ? 'Comenzar' : 'Reintentar',
               ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _abrirHistorial,
+              icon: const Icon(Icons.leaderboard_outlined),
+              label: const Text('Ranking y logros'),
             ),
           ],
         ),
@@ -278,8 +339,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
-          value: _segundos /
-              PartidaTrivia.segundosPorPregunta,
+          value: _segundos / PartidaTrivia.segundosPorPregunta,
           color: _segundos <= 5
               ? Colors.red
               : Colors.indigo,
@@ -374,7 +434,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
 
   Widget _mostrarResultado(PartidaTrivia partida) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -409,9 +469,50 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
+            if (_guardando) ...[
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              const Text('Guardando partida...'),
+            ],
+            if (_guardada)
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: Colors.green,
+                  ),
+                  SizedBox(width: 8),
+                  Text('Partida guardada'),
+                ],
+              ),
+            if (_errorGuardado != null) ...[
+              Text(
+                _errorGuardado!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.red,
+                ),
+              ),
+              TextButton(
+                onPressed: _guardarPartida,
+                child: const Text('Reintentar guardado'),
+              ),
+            ],
+            const SizedBox(height: 24),
             FilledButton(
-              onPressed: _prepararPartida,
+              onPressed: _guardada
+                  ? _prepararPartida
+                  : null,
               child: const Text('Volver a jugar'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _guardada
+                  ? _abrirHistorial
+                  : null,
+              icon: const Icon(Icons.leaderboard_outlined),
+              label: const Text('Ranking y logros'),
             ),
           ],
         ),
@@ -449,6 +550,17 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         title: const Text('Trivia'),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Ranking y logros',
+            icon: const Icon(Icons.leaderboard_outlined),
+            onPressed: !_cargando &&
+                (_partida == null ||
+                    (_partida!.terminada && _guardada))
+                ? _abrirHistorial
+                : null,
+          ),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(64),
           child: Padding(
