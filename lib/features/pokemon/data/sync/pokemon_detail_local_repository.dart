@@ -44,17 +44,21 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   @override
   Future<PokemonDetail> refreshDetail(int id) {
     final active = _activeRefreshes[id];
+
     if (active != null) {
       return active;
     }
 
     late final Future<PokemonDetail> future;
+
     future = _runRefresh(id).whenComplete(() {
       if (identical(_activeRefreshes[id], future)) {
         _activeRefreshes.remove(id);
       }
     });
+
     _activeRefreshes[id] = future;
+
     return future;
   }
 
@@ -62,7 +66,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   Future<PokemonDetail?> refreshDetailIfStale(int id) async {
     if (id <= 0) {
       throw const ValidationFailure(
-          'El id del Pokemon debe ser mayor que cero');
+        'El id del Pokemon debe ser mayor que cero',
+      );
     }
 
     final info = await syncStore.read(id);
@@ -71,9 +76,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       now: now(),
     );
 
-    // running suele ser un estado residual de un cierre inesperado: se
-    // reintenta. failed también se reintenta aunque lastSuccess sea reciente.
-    if (fresh && !info.isFailed && !info.isRunning) {
+    if (fresh && info.status == 'success') {
       return null;
     }
 
@@ -83,7 +86,8 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   Future<PokemonDetail> _runRefresh(int id) async {
     if (id <= 0) {
       throw const ValidationFailure(
-          'El id del Pokemon debe ser mayor que cero');
+        'El id del Pokemon debe ser mayor que cero',
+      );
     }
 
     await syncStore.markRunning(id);
@@ -109,15 +113,23 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         rethrow;
       }
 
-      await saveDetail(dto);
-      await syncStore.markSuccess(id, now());
-      return mapper.toEntity(dto);
+      dto.validate();
+
+      final detail = mapper.toEntity(dto);
+
+      await db.transaction(() async {
+        await saveDetail(dto);
+        await syncStore.markSuccess(id, now());
+      });
+
+      return detail;
     } on AppFailure catch (failure) {
       await syncStore.markFailed(
         id,
         errorCode: failure.code,
         errorMessage: failure.message,
       );
+
       rethrow;
     } catch (error) {
       await syncStore.markFailed(
@@ -125,6 +137,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         errorCode: 'unknown',
         errorMessage: error.toString(),
       );
+
       rethrow;
     } finally {
       // Notificar que terminó, independientemente del resultado.
@@ -160,16 +173,17 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       for (final type in mapper.toTypeTables(dto)) {
         await db.into(db.types).insertOnConflictUpdate(type);
       }
+
       await (db.delete(db.pokemonTypes)
         ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
+
       for (final type in mapper.toPokemonTypeTables(dto)) {
-        await db.into(db.pokemonTypes).insert(
-          type,
-        );
+        await db.into(db.pokemonTypes).insert(type);
       }
 
       final stats = mapper.toStatsTable(dto);
+
       if (stats != null) {
         await db.into(db.pokemonStats).insertOnConflictUpdate(stats);
       }
@@ -177,9 +191,11 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       for (final ability in mapper.toAbilityTables(dto)) {
         await db.into(db.abilities).insertOnConflictUpdate(ability);
       }
+
       await (db.delete(db.pokemonAbilities)
         ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
+
       for (final ability in mapper.toPokemonAbilityTables(dto)) {
         await db.into(db.pokemonAbilities).insert(ability);
       }
@@ -187,9 +203,11 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       for (final move in mapper.toMoveTables(dto)) {
         await db.into(db.moves).insertOnConflictUpdate(move);
       }
+
       await (db.delete(db.pokemonMoves)
         ..where((table) => table.pokemonId.equals(dto.id)))
           .go();
+
       for (final move in mapper.toPokemonMoveTables(dto)) {
         await db.into(db.pokemonMoves).insertOnConflictUpdate(move);
       }
@@ -198,6 +216,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         dto.species.id,
         ...dto.species.chainSpecies.map((species) => species.id),
       }.toList();
+
       await (db.delete(db.evolutions)
         ..where(
               (table) =>
@@ -205,6 +224,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
           table.toSpeciesId.isIn(chainIds),
         ))
           .go();
+
       for (final evolution in mapper.toEvolutionTables(dto)) {
         await db.into(db.evolutions).insertOnConflictUpdate(evolution);
       }
@@ -212,6 +232,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       for (final type in mapper.toEfficacyTypeTables(dto)) {
         await db.into(db.types).insertOnConflictUpdate(type);
       }
+
       for (final efficacy in mapper.toTypeEfficacyTables(dto)) {
         await db.into(db.typeEfficacies).insertOnConflictUpdate(efficacy);
       }
@@ -268,8 +289,13 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
     );
   }
 
-  Future<PokemonDetail?> _readDetail(int id) async {
+  Future<PokemonDetail?> _readDetail(int id) {
+    return db.transaction(() => _readDetailSnapshot(id));
+  }
+
+  Future<PokemonDetail?> _readDetailSnapshot(int id) async {
     final base = await _baseQuery(id).get();
+
     if (base.isEmpty) {
       return null;
     }
@@ -377,8 +403,10 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
     ).get();
 
     PokemonDetailStats? detailStats;
+
     if (stats.isNotEmpty) {
       final stat = stats.first;
+
       detailStats = PokemonDetailStats(
         hp: stat.read<int>('hp'),
         attack: stat.read<int>('attack'),
@@ -481,6 +509,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
 
     try {
       final decoded = jsonDecode(json);
+
       if (decoded is List) {
         return decoded.map((value) => value.toString()).toList(growable: false);
       }

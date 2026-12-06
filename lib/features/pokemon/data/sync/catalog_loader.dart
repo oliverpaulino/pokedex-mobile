@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/catalog_load.dart';
+import '../../domain/entities.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
 import '../../domain/sync_policy.dart';
@@ -47,8 +48,7 @@ class CatalogLoader {
   })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
         randomInt = randomInt ?? Random().nextInt;
 
-  /// Carga solo si el catalogo no tiene una sincronizacion exitosa vigente.
-  /// Tambien reintenta cuando la ultima operacion fallo.
+  /// Carga si los datos vencieron o la ultima operacion no se completo.
   Future<void> loadIfStale({DateTime? now}) async {
     final info = await store.read();
     final stale = policy.isCatalogStale(
@@ -56,7 +56,7 @@ class CatalogLoader {
       now: now ?? this.now(),
     );
 
-    if (!stale && info.status != CatalogLoadStatus.failed) {
+    if (!stale && info.status == CatalogLoadStatus.success) {
       return;
     }
 
@@ -86,42 +86,76 @@ class CatalogLoader {
     onActivityChanged?.call(1);
 
     try {
-      var offset = 0;
-      var hasMore = true;
+      final pokemons = <Pokemon>[];
+      final ids = <int>{};
 
-      while (hasMore) {
+      var offset = 0;
+      int? expectedTotal;
+
+      while (true) {
         final page = await _fetchPageWithRetry(offset: offset);
         final totalCount = page.totalCount;
 
-        if (page.pokemons.isEmpty) {
-          if (totalCount > offset) {
+        if (totalCount <= 0 ||
+            (expectedTotal != null && expectedTotal != totalCount) ||
+            page.pokemons.isEmpty ||
+            page.pokemons.length > pageSize ||
+            offset + page.pokemons.length > totalCount) {
+          onRemoteFailure?.call();
+
+          throw const GraphqlFailure(
+            'El catalogo remoto esta incompleto o es inconsistente',
+          );
+        }
+
+        expectedTotal ??= totalCount;
+
+        final entities = mapper.toEntities(page);
+
+        for (final pokemon in entities) {
+          if (!ids.add(pokemon.id)) {
             onRemoteFailure?.call();
 
             throw const GraphqlFailure(
-              'La API devolvio una pagina vacia antes de completar el catalogo',
+              'La API devolvio Pokemon duplicados',
             );
           }
-          hasMore = false;
-        } else {
-          final entities = mapper.toEntities(page);
-          await repository.savePokemon(entities);
-          offset += entities.length;
 
-          hasMore = totalCount > 0 && offset < totalCount;
+          pokemons.add(pokemon);
+        }
+
+        offset += entities.length;
+
+        debugPrint(
+          'Catalogo descargado: $offset/$totalCount',
+        );
+
+        if (offset == totalCount) {
+          break;
         }
       }
 
-      await store.markSuccess(now());
+      // Confirmar datos y metadatos juntos.
+      await store.db.transaction(() async {
+        await repository.savePokemon(pokemons);
+        await store.markSuccess(now());
+      });
+
+      debugPrint(
+        'Sincronizacion completada: ${pokemons.length} Pokemon',
+      );
     } on AppFailure catch (failure) {
       debugPrint(
         'Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
       );
+
       await store.markFailed(
         errorCode: failure.code,
         errorMessage: failure.message,
       );
     } catch (error) {
       debugPrint('Sincronización fallida: $error');
+
       await store.markFailed(
         errorCode: 'unknown',
         errorMessage: error.toString(),
@@ -140,6 +174,7 @@ class CatalogLoader {
 
     while (attempt < maxAttempts) {
       attempt++;
+
       try {
         return await remoteDataSource.fetchCatalog(
           limit: pageSize,
@@ -151,23 +186,29 @@ class CatalogLoader {
           onRemoteFailure?.call();
         }
 
-        final canRetry = _isRetryable(failure) && attempt < maxAttempts;
+        final canRetry = _isRetryable(failure) &&
+            attempt < maxAttempts;
+
         if (!canRetry) {
           rethrow;
         }
 
         final delay = _retryDelay(backoff);
+
         debugPrint(
           '${failure.runtimeType}: ${failure.message}. '
-          'Reintento ${attempt + 1}/$maxAttempts en '
-          '${delay.inMilliseconds}ms (backoff + jitter)',
+              'Reintento ${attempt + 1}/$maxAttempts en '
+              '${delay.inMilliseconds}ms (backoff + jitter)',
         );
+
         await store.markWaitingRetry(
           errorCode: failure.code,
           errorMessage: failure.message,
         );
+
         await sleep(delay);
         await store.markRunning();
+
         backoff *= 2;
       }
     }
@@ -181,7 +222,10 @@ class CatalogLoader {
     final milliseconds = backoff.inMilliseconds;
     final lower = milliseconds ~/ 2;
     final span = milliseconds - lower + 1;
-    return Duration(milliseconds: lower + randomInt(span));
+
+    return Duration(
+      milliseconds: lower + randomInt(span),
+    );
   }
 
   bool _isRetryable(AppFailure failure) {
