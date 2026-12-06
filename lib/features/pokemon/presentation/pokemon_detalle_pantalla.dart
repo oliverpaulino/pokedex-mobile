@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 import 'package:pokedex/features/pokemon/domain/entities.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
@@ -129,6 +130,7 @@ class _PokemonDetallePantallaState
     List<PokemonType> tipos, {
     String? imageUrl,
     String? spriteUrl,
+    PokemonDetail? ficha,
     PokemonDetailStats? stats,
     List<PokemonAbility> abilities = const [],
     List<PokemonEvolution>? evolutions,
@@ -171,6 +173,23 @@ class _PokemonDetallePantallaState
             );
           }).toList(),
         ),
+
+        if (ficha != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            'Datos físicos',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(ficha.heightDecimeters > 0
+              ? 'Altura: ${(ficha.heightDecimeters / 10).toStringAsFixed(1)} m'
+              : 'Altura: Sin datos'),
+          Text(ficha.weightHectograms > 0
+              ? 'Peso: ${(ficha.weightHectograms / 10).toStringAsFixed(1)} kg'
+              : 'Peso: Sin datos'),
+          Text(ficha.species.eggGroups.isEmpty
+              ? 'Grupos huevo: Sin datos'
+              : 'Grupos huevo: ${ficha.species.eggGroups.join(', ')}'),
+        ],
 
 // Estadísticas base.
         const SizedBox(height: 24),
@@ -230,7 +249,9 @@ class _PokemonDetallePantallaState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Detalle Pokémon'),
+        title: Text(
+          context.tr('Detalle Pokémon', 'Pokémon Details'),
+        ),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
         bottom: const PreferredSize(
@@ -294,6 +315,7 @@ class _PokemonDetallePantallaState
               pokemon.types,
               imageUrl: pokemon.imageUrl,
               spriteUrl: pokemon.spriteUrl,
+              ficha: pokemon,
               stats: pokemon.stats,
               abilities: pokemon.abilities,
               evolutions: pokemon.species.evolutionChainId != null
