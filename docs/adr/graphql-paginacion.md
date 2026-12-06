@@ -36,5 +36,5 @@ pokemon(
 ## Consecuencias
 
 - **Positivo:** consulta pequeña, orden estable y paginación fácil de explicar; errores claros para reintentos y para el indicador.
-- **Negativo:** si el catálogo cambiara mientras se recorren las páginas podrían repetirse elementos; se compensa con el upsert de la [ADR-003](ADR-003-sincronizacion-offline-first.md).
+- **Negativo:** si el catálogo cambiara mientras se recorren las páginas podrían repetirse elementos; se compensa con el upsert de la [ADR-003](sincronizacion-offline-first.md).
 - **Generación de código:** requiere `dart run build_runner build --delete-conflicting-outputs` tras cambiar la query o el esquema.
