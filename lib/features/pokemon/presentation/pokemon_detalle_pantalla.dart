@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/localization/idioma.dart';
+import 'package:pokedex/features/favorites/presentation/boton_favorito.dart';
 import 'package:pokedex/features/pokemon/domain/entities.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_abilities_widget.dart';
@@ -353,6 +354,16 @@ class _PokemonDetallePantallaState
         ),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+
+        actions: [
+          if (widget.pokemonLocal != null ||
+              detalle.asData?.value != null)
+            BotonFavorito(
+              pokemonId: widget.pokemonId,
+            ),
+        ],
+
+        // Mantener el resto del AppBar.
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(64),
           child: Padding(

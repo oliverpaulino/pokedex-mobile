@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pokedex/features/favorites/presentation/boton_favorito.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_orden.dart';
 import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_detalle_pantalla.dart';
@@ -280,6 +281,9 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
 
             return Card(
               child: ListTile(
+                trailing: BotonFavorito(
+                  pokemonId: pokemon.id,
+                ),
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
