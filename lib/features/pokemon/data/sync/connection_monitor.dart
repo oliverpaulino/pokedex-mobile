@@ -1,8 +1,10 @@
+
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/network_config.dart';
 import '../remote/pokemon_remote_data_source_provider.dart';
 import 'connection_checker.dart';
 
@@ -22,9 +24,13 @@ class ConnectionMonitor extends Notifier<ConnectionStatus> {
       ),
     );
 
+    ref.listen(graphqlUnavailabilityProvider, (previous, next) {
+      unawaited(check());
+    });
+
     final subscription = Connectivity().onConnectivityChanged.listen((results) {
       final hasNetwork = results.any(
-        (result) => result != ConnectivityResult.none,
+            (result) => result != ConnectivityResult.none,
       );
 
       if (!hasNetwork) {
@@ -37,7 +43,7 @@ class ConnectionMonitor extends Notifier<ConnectionStatus> {
 
     final timer = Timer.periodic(
       const Duration(seconds: 30),
-      (_) => unawaited(check()),
+          (_) => unawaited(check()),
     );
 
     ref.onDispose(() {

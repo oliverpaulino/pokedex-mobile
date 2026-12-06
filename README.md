@@ -1,4 +1,3 @@
-
 # Pokédex (Flutter)
 
 Aplicación Flutter de catálogo Pokémon con enfoque offline-first: consulta el
@@ -71,11 +70,40 @@ Definidas en `pubspec.yaml`:
   y refresco por ID comparten la operación en curso para un mismo recurso.
 - El detalle se lee siempre de Drift; puede refrescarse en segundo plano
   al abrirlo, y la respuesta se valida/persiste antes de emitirse a la UI.
-- **PA-08:** cambiar `graphqlUnavailability` a `true` en
-  `lib/core/network/network_config.dart` y reconstruir para simular API caída
-  con red activa. El indicador muestra **Servicio no disponible**.
+- **PA-08:** la caída de GraphQL puede simularse desde el botón de depuración
+  del indicador de conectividad, sin desconectar la red ni reconstruir la app.
 - Detalle: [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) y
   [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md).
+
+## Simulación de API caída (POK-27 / PA-08)
+
+El botón con icono de insecto del indicador de conectividad está disponible
+solo en modo debug (`flutter run`). Comparte el estado de simulación entre
+el catálogo y el detalle mediante `graphqlUnavailabilityProvider`.
+
+1. Mantener Wi-Fi o datos móviles activos y ejecutar la app en modo debug.
+2. Sincronizar el catálogo y abrir algún detalle para disponer de datos locales.
+3. Pulsar el botón **Simular caída de API**. El icono cambia a su estado seleccionado.
+4. Verificar que el indicador muestra **Servicio no disponible**, no Offline.
+5. Ejecutar pull-to-refresh: el catálogo conserva los datos locales, reintenta
+   hasta tres veces y registra el fallo de GraphQL si no se desactiva la simulación.
+6. Abrir un detalle no descargado o forzar su actualización para comprobar el
+   fallo remoto; los detalles ya persistidos continúan disponibles.
+7. Desactivar Wi-Fi y datos móviles mientras la simulación sigue activa:
+   el indicador debe mostrar **Offline**. Restablecer la red: debe mostrar
+   **Servicio no disponible**.
+8. Pulsar **Desactivar simulación de caída de API**. Si el servicio real está
+   disponible, el indicador recupera Online tras la comprobación y la confirmación
+   de recuperación de 2 segundos. El scheduler puede reintentar el catálogo
+   si está desactualizado o su última operación falló. También puede refrescarse
+   manualmente y volver a abrir o actualizar el detalle.
+
+Mientras la simulación está activa, las fuentes remotas lanzan `GraphqlFailure`
+antes de enviar nuevas solicitudes. Las respuestas de solicitudes ya iniciadas
+se descartan si la simulación sigue activa al recibirlas. No se cancelan las
+solicitudes en curso ni se modifican la conectividad real, la URL de GraphQL,
+las imágenes externas o los datos guardados en SQLite. La simulación comienza
+inactiva en cada nuevo inicio de la aplicación.
 
 ## Indicador global de conectividad
 

@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../features/pokemon/data/sync/connection_checker.dart';
 import '../../features/pokemon/domain/catalog_load.dart';
+import '../network/network_config.dart';
 
 class IndicadorConectividad extends ConsumerWidget {
   const IndicadorConectividad({super.key});
@@ -12,6 +14,7 @@ class IndicadorConectividad extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final connection = ref.watch(connectionStatusProvider);
     final loadAsync = ref.watch(catalogLoadStatusProvider);
+    final simulateOutage = ref.watch(graphqlUnavailabilityProvider);
 
     final load = loadAsync.asData?.value ?? const CatalogLoadInfo();
 
@@ -59,7 +62,7 @@ class IndicadorConectividad extends ConsumerWidget {
                     ),
                     Text(
                       'SQLite · Última sync: '
-                      '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
+                          '${lastSyncText ?? '--/--/---- --:--'}$retrySuffix',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -83,6 +86,19 @@ class IndicadorConectividad extends ConsumerWidget {
                   ),
                   child: const Text('Reintentar'),
                 ),
+              if (kDebugMode)
+                IconButton(
+                  tooltip: simulateOutage
+                      ? 'Desactivar simulación de caída de API'
+                      : 'Simular caída de API',
+                  isSelected: simulateOutage,
+                  icon: const Icon(Icons.bug_report_outlined),
+                  selectedIcon: const Icon(Icons.bug_report),
+                  color: simulateOutage ? Colors.amber : Colors.white,
+                  onPressed: () {
+                    ref.read(graphqlUnavailabilityProvider.notifier).toggle();
+                  },
+                ),
             ],
           ),
 
@@ -92,10 +108,10 @@ class IndicadorConectividad extends ConsumerWidget {
             height: 3,
             child: showProgress
                 ? const LinearProgressIndicator(
-                    minHeight: 3,
-                    color: Colors.white,
-                    backgroundColor: Colors.white24,
-                  )
+              minHeight: 3,
+              color: Colors.white,
+              backgroundColor: Colors.white24,
+            )
                 : null,
           ),
         ],
@@ -104,9 +120,9 @@ class IndicadorConectividad extends ConsumerWidget {
   }
 
   _IndicatorPresentation _presentation(
-    ConnectionStatus connection,
-    bool isSyncing,
-  ) {
+      ConnectionStatus connection,
+      bool isSyncing,
+      ) {
     // Una sincronización activa no debe ocultar un fallo de conectividad.
     if (isSyncing &&
         (connection == ConnectionStatus.online ||

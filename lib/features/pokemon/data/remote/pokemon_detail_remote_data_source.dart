@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:ferry/ferry.dart';
@@ -21,10 +22,12 @@ class PokemonDetailGraphqlRemoteDataSource
     implements PokemonDetailRemoteDataSource {
   final Client client;
   final Duration timeout;
+  final bool Function()? isApiUnavailable;
 
   const PokemonDetailGraphqlRemoteDataSource({
     required this.client,
     this.timeout = graphqlRequestTimeout,
+    this.isApiUnavailable,
   });
 
   @override
@@ -35,12 +38,12 @@ class PokemonDetailGraphqlRemoteDataSource
       throw const ValidationFailure(
           'El id del Pokemon debe ser mayor que cero');
     }
-    if (graphqlUnavailability) {
-      throw const GraphqlFailure('API no disponible');
+    if (isApiUnavailable?.call() == true) {
+      throw const GraphqlFailure('API simulada como no disponible');
     }
 
     final request = GPokemonDetailReq(
-      (builder) => builder
+          (builder) => builder
         ..vars.id = id
         ..fetchPolicy = FetchPolicy.NetworkOnly,
     );
@@ -50,11 +53,15 @@ class PokemonDetailGraphqlRemoteDataSource
           .request(request)
           .firstWhere(
             (response) =>
-                response.data != null ||
-                response.hasErrors ||
-                response.linkException != null,
-          )
+        response.data != null ||
+            response.hasErrors ||
+            response.linkException != null,
+      )
           .timeout(timeout);
+
+      if (isApiUnavailable?.call() == true) {
+        throw const GraphqlFailure('API simulada como no disponible');
+      }
 
       return _mapResponse(response, id);
     } on TimeoutException {
@@ -67,9 +74,9 @@ class PokemonDetailGraphqlRemoteDataSource
   }
 
   PokemonDetailDto _mapResponse(
-    OperationResponse<GPokemonDetailData, GPokemonDetailVars> response,
-    int requestedId,
-  ) {
+      OperationResponse<GPokemonDetailData, GPokemonDetailVars> response,
+      int requestedId,
+      ) {
     final linkException = response.linkException;
     if (linkException != null) {
       throw const GraphqlFailureMapper().mapLinkException(linkException);

@@ -26,10 +26,12 @@ abstract interface class PokemonCatalogRemoteDataSource {
 class PokemonRemoteDataSource implements PokemonCatalogRemoteDataSource {
   final Client client;
   final Duration timeout;
+  final bool Function()? isApiUnavailable;
 
   const PokemonRemoteDataSource({
     required this.client,
     this.timeout = graphqlRequestTimeout,
+    this.isApiUnavailable,
   });
 
   @override
@@ -43,12 +45,12 @@ class PokemonRemoteDataSource implements PokemonCatalogRemoteDataSource {
     if (offset < 0) {
       throw const ValidationFailure('El offset no puede ser negativo');
     }
-    if (graphqlUnavailability) {
+    if (isApiUnavailable?.call() == true) {
       throw const GraphqlFailure('API simulada como no disponible');
     }
 
     final request = GPokemonCatalogReq(
-      (builder) => builder
+          (builder) => builder
         ..vars.limit = limit
         ..vars.offset = offset
         ..fetchPolicy = FetchPolicy.NetworkOnly,
@@ -59,11 +61,15 @@ class PokemonRemoteDataSource implements PokemonCatalogRemoteDataSource {
           .request(request)
           .firstWhere(
             (response) =>
-                response.data != null ||
-                response.hasErrors ||
-                response.linkException != null,
-          )
+        response.data != null ||
+            response.hasErrors ||
+            response.linkException != null,
+      )
           .timeout(timeout);
+
+      if (isApiUnavailable?.call() == true) {
+        throw const GraphqlFailure('API simulada como no disponible');
+      }
 
       return _mapResponse(response);
     } on TimeoutException {
@@ -76,8 +82,8 @@ class PokemonRemoteDataSource implements PokemonCatalogRemoteDataSource {
   }
 
   PokemonCatalogDto _mapResponse(
-    OperationResponse<GPokemonCatalogData, GPokemonCatalogVars> response,
-  ) {
+      OperationResponse<GPokemonCatalogData, GPokemonCatalogVars> response,
+      ) {
     final linkException = response.linkException;
     if (linkException != null) {
       throw const GraphqlFailureMapper().mapLinkException(linkException);
