@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 
 import '../../domain/pokemon_detail.dart';
 
@@ -10,9 +11,12 @@ class PokemonAbilitiesWidget extends StatelessWidget {
     required this.abilities,
   });
 
-  String _resumirEfecto(String? efecto) {
+  String _resumirEfecto(BuildContext context, String? efecto) {
     if (efecto == null || efecto.trim().isEmpty) {
-      return 'Descripción no disponible';
+      return context.tr(
+        'Descripción no disponible',
+        'Description not available',
+      );
     }
 
     final texto = efecto.trim();
@@ -29,15 +33,21 @@ class PokemonAbilitiesWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Habilidades',
-          style: TextStyle(
+        Text(
+          context.tr('Habilidades', 'Abilities'),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 12),
-        if (abilities.isEmpty) const Text('Habilidades no disponibles'),
+        if (abilities.isEmpty)
+          Text(
+            context.tr(
+              'Habilidades no disponibles',
+              'Abilities not available',
+            ),
+          ),
         ...abilities.map((habilidad) {
           return Card(
             child: Padding(
@@ -57,9 +67,9 @@ class PokemonAbilitiesWidget extends StatelessWidget {
                         ),
                       ),
                       if (habilidad.isHidden)
-                        const Chip(
-                          label: Text('Oculta'),
-                          avatar: Icon(
+                        Chip(
+                          label: Text(context.tr('Oculta', 'Hidden')),
+                          avatar: const Icon(
                             Icons.visibility_off,
                             size: 18,
                           ),
@@ -68,7 +78,7 @@ class PokemonAbilitiesWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _resumirEfecto(habilidad.effectSummary),
+                    _resumirEfecto(context, habilidad.effectSummary),
                   ),
                 ],
               ),

@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:ferry/ferry.dart';
@@ -15,6 +14,7 @@ import '../graphql/__generated__/pokemon_detail.var.gql.dart';
 abstract interface class PokemonDetailRemoteDataSource {
   Future<PokemonDetailDto> fetchDetail({
     required int id,
+    String lang = 'es',
   });
 }
 
@@ -33,10 +33,12 @@ class PokemonDetailGraphqlRemoteDataSource
   @override
   Future<PokemonDetailDto> fetchDetail({
     required int id,
+    String lang = 'es',
   }) async {
     if (id <= 0) {
       throw const ValidationFailure(
-          'El id del Pokemon debe ser mayor que cero');
+        'El id del Pokemon debe ser mayor que cero',
+      );
     }
     if (isApiUnavailable?.call() == true) {
       throw const GraphqlFailure('API simulada como no disponible');
@@ -45,6 +47,7 @@ class PokemonDetailGraphqlRemoteDataSource
     final request = GPokemonDetailReq(
           (builder) => builder
         ..vars.id = id
+        ..vars.lang = lang
         ..fetchPolicy = FetchPolicy.NetworkOnly,
     );
 
@@ -63,7 +66,7 @@ class PokemonDetailGraphqlRemoteDataSource
         throw const GraphqlFailure('API simulada como no disponible');
       }
 
-      return _mapResponse(response, id);
+      return _mapResponse(response, id, lang);
     } on TimeoutException {
       throw const TimeoutFailure();
     } on AppFailure {
@@ -76,6 +79,7 @@ class PokemonDetailGraphqlRemoteDataSource
   PokemonDetailDto _mapResponse(
       OperationResponse<GPokemonDetailData, GPokemonDetailVars> response,
       int requestedId,
+      String lang,
       ) {
     final linkException = response.linkException;
     if (linkException != null) {
@@ -97,7 +101,7 @@ class PokemonDetailGraphqlRemoteDataSource
       throw const UnknownFailure();
     }
 
-    final dto = PokemonDetailDto.fromGraphql(data);
+    final dto = PokemonDetailDto.fromGraphql(data, lang: lang);
     dto.validate();
 
     if (dto.id != requestedId) {

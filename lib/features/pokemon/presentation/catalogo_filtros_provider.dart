@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 
 import '../../../app/providers.dart';
 import '../data/sync/catalogo_preferencias_store.dart';
 import '../domain/pokemon_orden.dart';
 
-// IDs de tipos utilizados por PokeAPI.
+// IDs de tipos utilizados por PokeAPI (se mantiene por compatibilidad).
 const tiposPokemon = <int, String>{
   1: 'Normal',
   2: 'Fighting',
@@ -26,6 +27,37 @@ const tiposPokemon = <int, String>{
   17: 'Dark',
   18: 'Fairy',
 };
+
+// Etiquetas localizadas (español / inglés) para los filtros de tipos.
+const tiposPokemonLocalizados = <int, ({String es, String en})>{
+  1: (es: 'Normal', en: 'Normal'),
+  2: (es: 'Lucha', en: 'Fighting'),
+  3: (es: 'Volador', en: 'Flying'),
+  4: (es: 'Veneno', en: 'Poison'),
+  5: (es: 'Tierra', en: 'Ground'),
+  6: (es: 'Roca', en: 'Rock'),
+  7: (es: 'Bicho', en: 'Bug'),
+  8: (es: 'Fantasma', en: 'Ghost'),
+  9: (es: 'Acero', en: 'Steel'),
+  10: (es: 'Fuego', en: 'Fire'),
+  11: (es: 'Agua', en: 'Water'),
+  12: (es: 'Planta', en: 'Grass'),
+  13: (es: 'Eléctrico', en: 'Electric'),
+  14: (es: 'Psíquico', en: 'Psychic'),
+  15: (es: 'Hielo', en: 'Ice'),
+  16: (es: 'Dragón', en: 'Dragon'),
+  17: (es: 'Siniestro', en: 'Dark'),
+  18: (es: 'Hada', en: 'Fairy'),
+};
+
+/// Devuelve el nombre del tipo según el idioma activo en la app.
+String nombreTipoPokemon(BuildContext context, int tipoId) {
+  final tipo = tiposPokemonLocalizados[tipoId];
+  if (tipo == null) {
+    return tiposPokemon[tipoId] ?? '';
+  }
+  return context.tr(tipo.es, tipo.en);
+}
 
 // Estado de las preferencias del catalogo.
 class FiltrosCatalogo {
@@ -60,7 +92,7 @@ class FiltrosCatalogoNotifier extends Notifier<FiltrosCatalogo> {
 
   Future<void> _cargarDesdeSQLite() async {
     final guardadas =
-        await ref.read(catalogoPreferenciasStoreProvider).cargar();
+    await ref.read(catalogoPreferenciasStoreProvider).cargar();
 
     state = FiltrosCatalogo(
       busqueda: guardadas.busqueda,
@@ -159,6 +191,6 @@ class FiltrosCatalogoNotifier extends Notifier<FiltrosCatalogo> {
 }
 
 final filtrosCatalogoProvider =
-    NotifierProvider<FiltrosCatalogoNotifier, FiltrosCatalogo>(
+NotifierProvider<FiltrosCatalogoNotifier, FiltrosCatalogo>(
   FiltrosCatalogoNotifier.new,
 );

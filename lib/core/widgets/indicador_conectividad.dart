@@ -85,7 +85,7 @@ class IndicadorConectividad extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Colors.white,
                         fontSize: 12,
                       ),
                     ),
@@ -102,9 +102,9 @@ class IndicadorConectividad extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                     ),
-                    minimumSize: const Size(0, 32),
+                    minimumSize: const Size(48, 48),
                     tapTargetSize:
-                    MaterialTapTargetSize.shrinkWrap,
+                    MaterialTapTargetSize.padded,
                   ),
                   child: Text(
                     context.tr('Reintentar', 'Retry'),

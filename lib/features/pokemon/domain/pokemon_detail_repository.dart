@@ -13,11 +13,11 @@ abstract interface class PokemonDetailRepository {
   ///
   /// Es single-flight por id: dos refrescos concurrentes del mismo Pokemon
   /// comparten una sola peticion.
-  Future<PokemonDetail> refreshDetail(int id);
+  Future<PokemonDetail> refreshDetail(int id, {String lang = 'es'});
 
   /// Refresca solo si el detalle no existe o su ultima sincronizacion vencio.
   /// Devuelve `null` cuando los datos locales siguen vigentes.
-  Future<PokemonDetail?> refreshDetailIfStale(int id);
+  Future<PokemonDetail?> refreshDetailIfStale(int id, {String lang = 'es'});
 
   /// Ultima sincronizacion exitosa del detalle, leida de `sync_metadata`.
   Stream<DateTime?> watchLastSync(int id);

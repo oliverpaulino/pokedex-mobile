@@ -18,6 +18,7 @@ abstract class GPokemonDetailVars
       _$GPokemonDetailVars;
 
   int get id;
+  String get lang;
   static Serializer<GPokemonDetailVars> get serializer =>
       _$gPokemonDetailVarsSerializer;
 

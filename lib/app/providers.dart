@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pokedex/features/favorites/data/favorite_local_repository.dart';
+import 'package:pokedex/features/favorites/domain/favorite_repository.dart';
 import 'package:pokedex/features/pokemon/data/sync/catalogo_preferencias_store.dart';
 
 import '../core/database/app_database.dart';
@@ -19,12 +21,19 @@ import '../features/pokemon/domain/pokemon_repository.dart';
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase.defaults();
 
+
   // Cerrar la base al destruir el contenedor de Riverpod.
   ref.onDispose(() {
     db.close();
   });
 
   return db;
+});
+
+final favoriteRepositoryProvider = Provider<FavoriteRepository>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+
+  return FavoriteLocalRepository(db);
 });
 
 final catalogoPreferenciasStoreProvider =

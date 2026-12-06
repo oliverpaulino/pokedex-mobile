@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 
 import '../../domain/pokemon_detail.dart';
 
@@ -15,28 +16,30 @@ class PokemonStatsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Estadísticas base',
-          style: TextStyle(
+        Text(
+          context.tr('Estadísticas base', 'Base Stats'),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 16),
-        _barra('HP', stats.hp, Colors.green),
-        _barra('Ataque', stats.attack, Colors.orange),
-        _barra('Defensa', stats.defense, Colors.amber),
+        _barra(context, 'HP', stats.hp, Colors.green),
+        _barra(context, context.tr('Ataque', 'Attack'), stats.attack, Colors.orange),
+        _barra(context, context.tr('Defensa', 'Defense'), stats.defense, Colors.amber),
         _barra(
-          'At. especial',
+          context,
+          context.tr('At. especial', 'Sp. Atk'),
           stats.specialAttack,
           Colors.blue,
         ),
         _barra(
-          'Def. especial',
+          context,
+          context.tr('Def. especial', 'Sp. Def'),
           stats.specialDefense,
           Colors.teal,
         ),
-        _barra('Velocidad', stats.speed, Colors.pink),
+        _barra(context, context.tr('Velocidad', 'Speed'), stats.speed, Colors.pink),
         const Divider(),
         Text(
           'Total: ${stats.total}',
@@ -49,7 +52,7 @@ class PokemonStatsWidget extends StatelessWidget {
     );
   }
 
-  Widget _barra(String nombre, int valor, Color color) {
+  Widget _barra(BuildContext context, String nombre, int valor, Color color) {
     final progreso = (valor / 255).clamp(0.0, 1.0);
     final porcentaje = progreso * 100;
 
@@ -59,9 +62,11 @@ class PokemonStatsWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(nombre),
+              Expanded(
+                child: Text(nombre),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '$valor (${porcentaje.toStringAsFixed(1)}%)',
               ),
@@ -74,7 +79,7 @@ class PokemonStatsWidget extends StatelessWidget {
             minHeight: 8,
             borderRadius: BorderRadius.circular(8),
             semanticsLabel: nombre,
-            semanticsValue: '$valor de 255',
+            semanticsValue: '$valor ${context.tr('de', 'of')} 255',
           ),
         ],
       ),

@@ -102,6 +102,7 @@ abstract class GPokemonDetailData_pokemon_species
   int? get generation_id;
   int? get evolution_chain_id;
   int? get evolves_from_species_id;
+  BuiltList<GPokemonDetailData_pokemon_species_names> get names;
   BuiltList<GPokemonDetailData_pokemon_species_eggGroups> get eggGroups;
   BuiltList<GPokemonDetailData_pokemon_species_variants> get variants;
   GPokemonDetailData_pokemon_species_evolutionChain? get evolutionChain;
@@ -117,6 +118,74 @@ abstract class GPokemonDetailData_pokemon_species
           Map<String, dynamic> json) =>
       _i1.serializers.deserializeWith(
         GPokemonDetailData_pokemon_species.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_species_names
+    implements
+        Built<GPokemonDetailData_pokemon_species_names,
+            GPokemonDetailData_pokemon_species_namesBuilder> {
+  GPokemonDetailData_pokemon_species_names._();
+
+  factory GPokemonDetailData_pokemon_species_names(
+      [void Function(GPokemonDetailData_pokemon_species_namesBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_species_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_namesBuilder b) =>
+      b..G__typename = 'pokemonspeciesname';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_species_names_language? get language;
+  static Serializer<GPokemonDetailData_pokemon_species_names> get serializer =>
+      _$gPokemonDetailDataPokemonSpeciesNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_names.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_names? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_species_names.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_species_names_language
+    implements
+        Built<GPokemonDetailData_pokemon_species_names_language,
+            GPokemonDetailData_pokemon_species_names_languageBuilder> {
+  GPokemonDetailData_pokemon_species_names_language._();
+
+  factory GPokemonDetailData_pokemon_species_names_language(
+      [void Function(GPokemonDetailData_pokemon_species_names_languageBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_species_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_names_languageBuilder b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<GPokemonDetailData_pokemon_species_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonSpeciesNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_names_language.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_names_language? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_species_names_language.serializer,
         json,
       );
 }
@@ -173,6 +242,8 @@ abstract class GPokemonDetailData_pokemon_species_eggGroups_egggroup
   String get G__typename;
   int get id;
   String get name;
+  BuiltList<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>
+      get names;
   static Serializer<GPokemonDetailData_pokemon_species_eggGroups_egggroup>
       get serializer =>
           _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupSerializer;
@@ -188,6 +259,86 @@ abstract class GPokemonDetailData_pokemon_species_eggGroups_egggroup
         GPokemonDetailData_pokemon_species_eggGroups_egggroup.serializer,
         json,
       );
+}
+
+abstract class GPokemonDetailData_pokemon_species_eggGroups_egggroup_names
+    implements
+        Built<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names,
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder> {
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names._();
+
+  factory GPokemonDetailData_pokemon_species_eggGroups_egggroup_names(
+      [void Function(
+              GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder
+                  b)
+          updates]) = _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder
+              b) =>
+      b..G__typename = 'egggroupname';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language?
+      get language;
+  static Serializer<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>
+      get serializer =>
+          _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_eggGroups_egggroup_names.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_eggGroups_egggroup_names? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_species_eggGroups_egggroup_names.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+    implements
+        Built<
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language,
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder> {
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language._();
+
+  factory GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+                      b)
+              updates]) =
+      _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+              b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+            .serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language?
+      fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+                .serializer,
+            json,
+          );
 }
 
 abstract class GPokemonDetailData_pokemon_species_variants
@@ -281,6 +432,8 @@ abstract class GPokemonDetailData_pokemon_species_evolutionChain_species
   int get id;
   String get name;
   int? get evolves_from_species_id;
+  BuiltList<GPokemonDetailData_pokemon_species_evolutionChain_species_names>
+      get names;
   BuiltList<
           GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions>
       get evolutions;
@@ -299,6 +452,89 @@ abstract class GPokemonDetailData_pokemon_species_evolutionChain_species
         GPokemonDetailData_pokemon_species_evolutionChain_species.serializer,
         json,
       );
+}
+
+abstract class GPokemonDetailData_pokemon_species_evolutionChain_species_names
+    implements
+        Built<GPokemonDetailData_pokemon_species_evolutionChain_species_names,
+            GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder> {
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names._();
+
+  factory GPokemonDetailData_pokemon_species_evolutionChain_species_names(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder
+                      b)
+              updates]) =
+      _$GPokemonDetailData_pokemon_species_evolutionChain_species_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder
+              b) =>
+      b..G__typename = 'pokemonspeciesname';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_language?
+      get language;
+  static Serializer<
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names>
+      get serializer =>
+          _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_evolutionChain_species_names
+            .serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_evolutionChain_species_names?
+      fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names
+                .serializer,
+            json,
+          );
+}
+
+abstract class GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+    implements
+        Built<
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_language,
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder> {
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_language._();
+
+  factory GPokemonDetailData_pokemon_species_evolutionChain_species_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+                      b)
+              updates]) =
+      _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+              b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+            .serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_species_evolutionChain_species_names_language?
+      fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+                .serializer,
+            json,
+          );
 }
 
 abstract class GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions
@@ -437,6 +673,7 @@ abstract class GPokemonDetailData_pokemon_types_type
   String get G__typename;
   int get id;
   String get name;
+  BuiltList<GPokemonDetailData_pokemon_types_type_names> get names;
   static Serializer<GPokemonDetailData_pokemon_types_type> get serializer =>
       _$gPokemonDetailDataPokemonTypesTypeSerializer;
 
@@ -449,6 +686,75 @@ abstract class GPokemonDetailData_pokemon_types_type
           Map<String, dynamic> json) =>
       _i1.serializers.deserializeWith(
         GPokemonDetailData_pokemon_types_type.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_types_type_names
+    implements
+        Built<GPokemonDetailData_pokemon_types_type_names,
+            GPokemonDetailData_pokemon_types_type_namesBuilder> {
+  GPokemonDetailData_pokemon_types_type_names._();
+
+  factory GPokemonDetailData_pokemon_types_type_names(
+      [void Function(GPokemonDetailData_pokemon_types_type_namesBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_types_type_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_types_type_namesBuilder b) =>
+      b..G__typename = 'typename';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_types_type_names_language? get language;
+  static Serializer<GPokemonDetailData_pokemon_types_type_names>
+      get serializer => _$gPokemonDetailDataPokemonTypesTypeNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_types_type_names.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_types_type_names? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_types_type_names.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_types_type_names_language
+    implements
+        Built<GPokemonDetailData_pokemon_types_type_names_language,
+            GPokemonDetailData_pokemon_types_type_names_languageBuilder> {
+  GPokemonDetailData_pokemon_types_type_names_language._();
+
+  factory GPokemonDetailData_pokemon_types_type_names_language(
+      [void Function(
+              GPokemonDetailData_pokemon_types_type_names_languageBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_types_type_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_types_type_names_languageBuilder b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<GPokemonDetailData_pokemon_types_type_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonTypesTypeNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_types_type_names_language.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_types_type_names_language? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_types_type_names_language.serializer,
         json,
       );
 }
@@ -608,6 +914,9 @@ abstract class GPokemonDetailData_pokemon_abilities_ability
   String get G__typename;
   int get id;
   String get name;
+  BuiltList<GPokemonDetailData_pokemon_abilities_ability_names> get names;
+  BuiltList<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+      get flavorTexts;
   BuiltList<GPokemonDetailData_pokemon_abilities_ability_effects> get effects;
   static Serializer<GPokemonDetailData_pokemon_abilities_ability>
       get serializer => _$gPokemonDetailDataPokemonAbilitiesAbilitySerializer;
@@ -623,6 +932,156 @@ abstract class GPokemonDetailData_pokemon_abilities_ability
         GPokemonDetailData_pokemon_abilities_ability.serializer,
         json,
       );
+}
+
+abstract class GPokemonDetailData_pokemon_abilities_ability_names
+    implements
+        Built<GPokemonDetailData_pokemon_abilities_ability_names,
+            GPokemonDetailData_pokemon_abilities_ability_namesBuilder> {
+  GPokemonDetailData_pokemon_abilities_ability_names._();
+
+  factory GPokemonDetailData_pokemon_abilities_ability_names(
+      [void Function(
+              GPokemonDetailData_pokemon_abilities_ability_namesBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_abilities_ability_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_abilities_ability_namesBuilder b) =>
+      b..G__typename = 'abilityname';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_abilities_ability_names_language? get language;
+  static Serializer<GPokemonDetailData_pokemon_abilities_ability_names>
+      get serializer =>
+          _$gPokemonDetailDataPokemonAbilitiesAbilityNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_names.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_abilities_ability_names? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_names.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_abilities_ability_names_language
+    implements
+        Built<GPokemonDetailData_pokemon_abilities_ability_names_language,
+            GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder> {
+  GPokemonDetailData_pokemon_abilities_ability_names_language._();
+
+  factory GPokemonDetailData_pokemon_abilities_ability_names_language(
+      [void Function(
+              GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+                  b)
+          updates]) = _$GPokemonDetailData_pokemon_abilities_ability_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+              b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<GPokemonDetailData_pokemon_abilities_ability_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonAbilitiesAbilityNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_names_language.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_abilities_ability_names_language? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_names_language.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_abilities_ability_flavorTexts
+    implements
+        Built<GPokemonDetailData_pokemon_abilities_ability_flavorTexts,
+            GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder> {
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts._();
+
+  factory GPokemonDetailData_pokemon_abilities_ability_flavorTexts(
+      [void Function(
+              GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder b) =>
+      b..G__typename = 'abilityflavortext';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get flavor_text;
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language?
+      get language;
+  static Serializer<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+      get serializer =>
+          _$gPokemonDetailDataPokemonAbilitiesAbilityFlavorTextsSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_flavorTexts.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_abilities_ability_flavorTexts? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_flavorTexts.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+    implements
+        Built<GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language,
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder> {
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language._();
+
+  factory GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+                      b)
+              updates]) =
+      _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+              b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonAbilitiesAbilityFlavorTextsLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+            .serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language?
+      fromJson(Map<String, dynamic> json) => _i1.serializers.deserializeWith(
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+                .serializer,
+            json,
+          );
 }
 
 abstract class GPokemonDetailData_pokemon_abilities_ability_effects
@@ -714,6 +1173,7 @@ abstract class GPokemonDetailData_pokemon_moves_move
   String get G__typename;
   int get id;
   String get name;
+  BuiltList<GPokemonDetailData_pokemon_moves_move_names> get names;
   static Serializer<GPokemonDetailData_pokemon_moves_move> get serializer =>
       _$gPokemonDetailDataPokemonMovesMoveSerializer;
 
@@ -726,6 +1186,75 @@ abstract class GPokemonDetailData_pokemon_moves_move
           Map<String, dynamic> json) =>
       _i1.serializers.deserializeWith(
         GPokemonDetailData_pokemon_moves_move.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_moves_move_names
+    implements
+        Built<GPokemonDetailData_pokemon_moves_move_names,
+            GPokemonDetailData_pokemon_moves_move_namesBuilder> {
+  GPokemonDetailData_pokemon_moves_move_names._();
+
+  factory GPokemonDetailData_pokemon_moves_move_names(
+      [void Function(GPokemonDetailData_pokemon_moves_move_namesBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_moves_move_names;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_moves_move_namesBuilder b) =>
+      b..G__typename = 'movename';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  GPokemonDetailData_pokemon_moves_move_names_language? get language;
+  static Serializer<GPokemonDetailData_pokemon_moves_move_names>
+      get serializer => _$gPokemonDetailDataPokemonMovesMoveNamesSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_moves_move_names.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_moves_move_names? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_moves_move_names.serializer,
+        json,
+      );
+}
+
+abstract class GPokemonDetailData_pokemon_moves_move_names_language
+    implements
+        Built<GPokemonDetailData_pokemon_moves_move_names_language,
+            GPokemonDetailData_pokemon_moves_move_names_languageBuilder> {
+  GPokemonDetailData_pokemon_moves_move_names_language._();
+
+  factory GPokemonDetailData_pokemon_moves_move_names_language(
+      [void Function(
+              GPokemonDetailData_pokemon_moves_move_names_languageBuilder b)
+          updates]) = _$GPokemonDetailData_pokemon_moves_move_names_language;
+
+  static void _initializeBuilder(
+          GPokemonDetailData_pokemon_moves_move_names_languageBuilder b) =>
+      b..G__typename = 'language';
+
+  @BuiltValueField(wireName: '__typename')
+  String get G__typename;
+  String get name;
+  static Serializer<GPokemonDetailData_pokemon_moves_move_names_language>
+      get serializer =>
+          _$gPokemonDetailDataPokemonMovesMoveNamesLanguageSerializer;
+
+  Map<String, dynamic> toJson() => (_i1.serializers.serializeWith(
+        GPokemonDetailData_pokemon_moves_move_names_language.serializer,
+        this,
+      ) as Map<String, dynamic>);
+
+  static GPokemonDetailData_pokemon_moves_move_names_language? fromJson(
+          Map<String, dynamic> json) =>
+      _i1.serializers.deserializeWith(
+        GPokemonDetailData_pokemon_moves_move_names_language.serializer,
         json,
       );
 }

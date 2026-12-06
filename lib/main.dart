@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:pokedex/features/favorites/presentation/favoritos_pantalla.dart';
 
 import 'app/providers.dart';
 import 'core/localization/idioma.dart';
@@ -56,6 +57,7 @@ class PantallaPrincipal extends StatefulWidget {
       _PantallaPrincipalState();
 }
 
+
 class _PantallaPrincipalState
     extends State<PantallaPrincipal> {
   int _indice = 0;
@@ -67,7 +69,8 @@ class _PantallaPrincipalState
         index: _indice,
         children: [
           const CatalogoPantalla(),
-          if (_indice == 1)
+          const FavoritosPantalla(),
+          if (_indice == 2)
             const TriviaPantalla()
           else
             const SizedBox.shrink(),
@@ -85,6 +88,11 @@ class _PantallaPrincipalState
           NavigationDestination(
             icon: const Icon(Icons.catching_pokemon),
             label: context.tr('Catálogo', 'Catalog'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.favorite_border),
+            selectedIcon: const Icon(Icons.favorite),
+            label: context.tr('Favoritos', 'Favorites'),
           ),
           const NavigationDestination(
             icon: Icon(Icons.quiz_outlined),

@@ -151,9 +151,9 @@ class CatalogoErrorBanner extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
                 ),
-                minimumSize: const Size(0, 32),
+                minimumSize: const Size(48, 48),
                 tapTargetSize:
-                MaterialTapTargetSize.shrinkWrap,
+                MaterialTapTargetSize.padded,
               ),
               child: Text(
                 context.tr('Reintentar', 'Retry'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 
 import '../../domain/pokemon_detail.dart';
 
@@ -25,14 +26,19 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
     final versiones = widget.moves.map((m) => m.versionGroup).toSet().toList();
 
     if (versiones.isEmpty) {
-      return const Text('Movimientos no disponibles');
+      return Text(
+        context.tr(
+          'Movimientos no disponibles',
+          'Moves not available',
+        ),
+      );
     }
 
-    // Seleccionar una version disponible.
+    // Seleccionar una versión disponible.
     final versionActual =
-        versiones.contains(_version) ? _version! : versiones.first;
+    versiones.contains(_version) ? _version! : versiones.first;
 
-    // Filtrar por version y metodo.
+    // Filtrar por versión y método.
     final movimientos = widget.moves.where((m) {
       return m.versionGroup == versionActual && m.learnMethod == _metodo;
     }).toList();
@@ -49,15 +55,15 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Movimientos',
-          style: TextStyle(
+        Text(
+          context.tr('Movimientos', 'Moves'),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
 
-        // Filtro por version.
+        // Filtro por versión.
         DropdownButton<String>(
           isExpanded: true,
           value: versionActual,
@@ -74,25 +80,26 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
           },
         ),
 
-        // Filtro por metodo.
+        // Filtro por método.
         DropdownButton<String>(
+          isExpanded: true,
           value: _metodo,
-          items: const [
+          items: [
             DropdownMenuItem(
               value: 'level-up',
-              child: Text('Level-up'),
+              child: Text(context.tr('Por nivel', 'Level-up')),
             ),
             DropdownMenuItem(
               value: 'machine',
-              child: Text('TM'),
+              child: Text(context.tr('MT', 'TM')),
             ),
             DropdownMenuItem(
               value: 'tutor',
-              child: Text('Tutor'),
+              child: Text(context.tr('Tutor', 'Tutor')),
             ),
             DropdownMenuItem(
               value: 'egg',
-              child: Text('Egg'),
+              child: Text(context.tr('Huevo', 'Egg')),
             ),
           ],
           onChanged: (valor) {
@@ -102,17 +109,18 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
           },
         ),
 
-        // Ordenacion.
+        // Ordenación.
         DropdownButton<String>(
+          isExpanded: true,
           value: _orden,
-          items: const [
+          items: [
             DropdownMenuItem(
               value: 'nivel',
-              child: Text('Ordenar por nivel'),
+              child: Text(context.tr('Ordenar por nivel', 'Sort by level')),
             ),
             DropdownMenuItem(
               value: 'nombre',
-              child: Text('Ordenar por nombre'),
+              child: Text(context.tr('Ordenar por nombre', 'Sort by name')),
             ),
           ],
           onChanged: (valor) {
@@ -122,22 +130,27 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
           },
         ),
 
-        Text('${movimientos.length} movimientos'),
+        Text('${movimientos.length} ${context.tr('movimientos', 'moves')}'),
 
         const Divider(),
 
         // Encabezado de la tabla.
-        const Row(
+        Row(
           children: [
-            Expanded(child: Text('Movimiento')),
-            Text('Nivel'),
+            Expanded(child: Text(context.tr('Movimiento', 'Move'))),
+            Text(context.tr('Nivel', 'Level')),
           ],
         ),
 
         const Divider(),
 
         if (movimientos.isEmpty)
-          const Text('No hay movimientos para este filtro')
+          Text(
+            context.tr(
+              'No hay movimientos para este filtro',
+              'No moves for this filter',
+            ),
+          )
         else
           SizedBox(
             height: 300,

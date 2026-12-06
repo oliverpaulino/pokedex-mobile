@@ -325,4 +325,24 @@ class PokemonLocalRepository implements PokemonRepository {
 
     return resultado.first;
   }
+
+
+  @override
+  Stream<List<Pokemon>> watchFavoritePokemon() {
+    return db.customSelect(
+      '''
+    $consulta
+    INNER JOIN favorite f
+      ON p.id = f.pokemon_id
+    ORDER BY f.created_at DESC, p.id ASC, pt.slot ASC
+    ''',
+      readsFrom: {
+        db.pokemons,
+        db.types,
+        db.pokemonTypes,
+        db.favorites,
+      },
+    ).watch().map(convertir);
+  }
+
 }
