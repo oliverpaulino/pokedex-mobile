@@ -12,6 +12,7 @@ import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_card_compa
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_evolutions_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_matchups_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_moves_widget.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_region_juegos_widget.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_stats_widget.dart';
 
 import '../../../app/providers.dart';
@@ -292,7 +293,14 @@ class _PokemonDetallePantallaState
                 : '${context.tr('Grupos huevo:', 'Egg Groups:')} ${ficha.species.eggGroups.join(', ')}',
           ),
         ],
+        // Región y juegos.
+        if (ficha != null) ...[
+          const SizedBox(height: 24),
 
+          PokemonRegionJuegosWidget(
+            pokemon: ficha,
+          ),
+        ],
         // Estadísticas base.
         const SizedBox(height: 24),
 
