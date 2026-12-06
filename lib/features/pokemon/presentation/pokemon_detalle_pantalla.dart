@@ -35,6 +35,7 @@ class PokemonDetallePantalla extends ConsumerStatefulWidget {
 class _PokemonDetallePantallaState
     extends ConsumerState<PokemonDetallePantalla> {
   bool _actualizando = false;
+  bool _shiny = false;
   String? _errorActualizacion;
 
   @override
@@ -96,6 +97,12 @@ class _PokemonDetallePantallaState
     );
   }
 
+  Widget _cargandoImagen() {
+    return const Center(
+      child: CircularProgressIndicator(),
+    );
+  }
+
   Widget _mostrarSprite(String? spriteUrl) {
     if (spriteUrl == null || spriteUrl.isEmpty) {
       return _placeholder();
@@ -104,7 +111,7 @@ class _PokemonDetallePantallaState
     return CachedNetworkImage(
       imageUrl: spriteUrl,
       fit: BoxFit.contain,
-      placeholder: (context, url) => _placeholder(),
+      placeholder: (context, url) => _cargandoImagen(),
       errorWidget: (context, url, error) => _placeholder(),
     );
   }
@@ -120,7 +127,7 @@ class _PokemonDetallePantallaState
     return CachedNetworkImage(
       imageUrl: imageUrl,
       fit: BoxFit.contain,
-      placeholder: (context, url) => _placeholder(),
+      placeholder: (context, url) => _cargandoImagen(),
       errorWidget: (context, url, error) {
         return _mostrarSprite(
           spriteUrl == imageUrl ? null : spriteUrl,
@@ -144,6 +151,12 @@ class _PokemonDetallePantallaState
       }) {
     final sinDatosLabel = context.tr('Sin datos', 'No data');
 
+    final arteShiny = ficha?.shinyArtworkUrl;
+    final spriteShiny = ficha?.shinySpriteUrl;
+    final tieneShiny = (arteShiny?.isNotEmpty ?? false) ||
+        (spriteShiny?.isNotEmpty ?? false);
+    final verShiny = _shiny && tieneShiny;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -159,8 +172,19 @@ class _PokemonDetallePantallaState
 
         SizedBox(
           height: 220,
-          child: _mostrarImagen(imageUrl, spriteUrl),
+          child: _mostrarImagen(
+            verShiny ? arteShiny : imageUrl,
+            verShiny ? spriteShiny : spriteUrl,
+          ),
         ),
+
+        if (tieneShiny)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('Mostrar shiny', 'Show shiny')),
+            value: verShiny,
+            onChanged: (valor) => setState(() => _shiny = valor),
+          ),
 
         Text(
           nombre,
@@ -180,6 +204,32 @@ class _PokemonDetallePantallaState
             );
           }).toList(),
         ),
+
+        // Selector de formas / variantes.
+        if (ficha != null && ficha.variants.length > 1) ...[
+          const SizedBox(height: 12),
+          DropdownButton<int>(
+            isExpanded: true,
+            value: ficha.variants.any((v) => v.id == ficha.id)
+                ? ficha.id
+                : null,
+            items: [
+              for (final forma in ficha.variants)
+                DropdownMenuItem(
+                  value: forma.id,
+                  child: Text(forma.name.replaceAll('-', ' ')),
+                ),
+            ],
+            onChanged: (id) {
+              if (id == null || id == ficha.id) return;
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(
+                  builder: (_) => PokemonDetallePantalla(pokemonId: id),
+                ),
+              );
+            },
+          ),
+        ],
 
         // Datos físicos.
         if (ficha != null) ...[
