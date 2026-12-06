@@ -1,27 +1,80 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/idioma.dart';
 import '../domain/catalog_load.dart';
 
-/// Mensaje visible segun el tipo de fallo remoto registrado en el metadata.
-String mensajeErrorCatalogo(String? code) {
+String mensajeErrorCatalogo(
+    String? code, {
+      String idioma = 'es',
+    }) {
+  String tr(String es, String en) {
+    return idioma == 'en' ? en : es;
+  }
+
   switch (code) {
     case 'network':
-      return 'Sin conexión a internet. Se muestran los datos guardados.';
+      return tr(
+        'Sin conexión a internet. Se muestran los datos guardados.',
+        'No internet connection. Showing saved data.',
+      );
+
     case 'timeout':
-      return 'La API tardó demasiado en responder. '
-          'Se muestran los datos guardados.';
+      return tr(
+        'La API tardó demasiado en responder. '
+            'Se muestran los datos guardados.',
+        'The API took too long to respond. '
+            'Showing saved data.',
+      );
+
     case 'partial_response':
-      return 'La API devolvió una respuesta incompleta. '
-          'Se muestran los datos guardados.';
+      return tr(
+        'La API devolvió una respuesta incompleta. '
+            'Se muestran los datos guardados.',
+        'The API returned an incomplete response. '
+            'Showing saved data.',
+      );
+
     case 'rate_limit':
-      return 'Demasiadas solicitudes a la API. '
-          'Espera un momento y vuelve a intentar.';
+      return tr(
+        'Demasiadas solicitudes a la API. '
+            'Espera un momento y vuelve a intentar.',
+        'Too many API requests. '
+            'Wait a moment and try again.',
+      );
+
     case 'graphql':
-      return 'El servicio GraphQL no está disponible. '
-          'Se muestran los datos guardados.';
+      return tr(
+        'El servicio GraphQL no está disponible. '
+            'Se muestran los datos guardados.',
+        'The GraphQL service is unavailable. '
+            'Showing saved data.',
+      );
+
+    case 'interrupted':
+      return tr(
+        'La sincronización fue interrumpida.',
+        'Synchronization was interrupted.',
+      );
+
+    case 'validation':
+      return tr(
+        'Los datos recibidos no son válidos.',
+        'The received data is invalid.',
+      );
+
+    case 'database':
+      return tr(
+        'No se pudieron guardar los datos.',
+        'Unable to save data.',
+      );
+
     default:
-      return 'No se pudo actualizar el catálogo. '
-          'Se muestran los datos guardados.';
+      return tr(
+        'No se pudo actualizar el catálogo. '
+            'Se muestran los datos guardados.',
+        'Unable to update the catalog. '
+            'Showing saved data.',
+      );
   }
 }
 
@@ -59,7 +112,11 @@ class CatalogoErrorBanner extends StatelessWidget {
     }
 
     final colors = Theme.of(context).colorScheme;
-    final mensaje = mensajeErrorCatalogo(info.lastErrorCode);
+
+    final mensaje = mensajeErrorCatalogo(
+      info.lastErrorCode,
+      idioma: Localizations.localeOf(context).languageCode,
+    );
 
     return Semantics(
       liveRegion: true,
@@ -67,7 +124,10 @@ class CatalogoErrorBanner extends StatelessWidget {
       child: Container(
         width: double.infinity,
         color: colors.errorContainer,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 8,
+        ),
         child: Row(
           children: [
             Icon(
@@ -79,18 +139,25 @@ class CatalogoErrorBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 mensaje,
-                style: TextStyle(color: colors.onErrorContainer),
+                style: TextStyle(
+                  color: colors.onErrorContainer,
+                ),
               ),
             ),
             TextButton(
               onPressed: onRetry,
               style: TextButton.styleFrom(
                 foregroundColor: colors.onErrorContainer,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                ),
                 minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                tapTargetSize:
+                MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Reintentar'),
+              child: Text(
+                context.tr('Reintentar', 'Retry'),
+              ),
             ),
           ],
         ),

@@ -710,7 +710,6 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
         actions: [
-          const SelectorIdioma(),
           IconButton(
             tooltip: context.tr(
               'Ranking y logros',
