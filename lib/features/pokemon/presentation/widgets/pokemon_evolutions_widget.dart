@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../domain/pokemon_detail.dart';
@@ -26,7 +25,7 @@ class PokemonEvolutionsWidget extends StatelessWidget {
   // Mostrar un Pokemon y sus posibles evoluciones.
   Widget _construirRama(int id, String nombre) {
     final siguientes = evolutions.where(
-          (evolucion) => evolucion.fromSpeciesId == id,
+      (evolucion) => evolucion.fromSpeciesId == id,
     );
 
     return Column(
@@ -50,22 +49,18 @@ class PokemonEvolutionsWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.subdirectory_arrow_right),
-
                 Text(
                   _traducirTrigger(evolucion.trigger),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
                 if (evolucion.triggerDetail != null &&
                     evolucion.triggerDetail!.isNotEmpty)
                   Text(evolucion.triggerDetail!),
-
                 _construirRama(
                   evolucion.toSpeciesId,
-                  evolucion.toSpeciesName ??
-                      'Pokémon ${evolucion.toSpeciesId}',
+                  evolucion.toSpeciesName ?? 'Pokémon ${evolucion.toSpeciesId}',
                 ),
               ],
             ),
@@ -78,9 +73,8 @@ class PokemonEvolutionsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Identificar los Pokemon que tienen una evolucion previa.
-    final destinos = evolutions
-        .map((evolucion) => evolucion.toSpeciesId)
-        .toSet();
+    final destinos =
+        evolutions.map((evolucion) => evolucion.toSpeciesId).toSet();
 
     // Encontrar los Pokemon iniciales de la cadena.
     final origenes = <int, String>{};
@@ -88,8 +82,7 @@ class PokemonEvolutionsWidget extends StatelessWidget {
     for (final evolucion in evolutions) {
       if (!destinos.contains(evolucion.fromSpeciesId)) {
         origenes[evolucion.fromSpeciesId] =
-            evolucion.fromSpeciesName ??
-                'Pokémon ${evolucion.fromSpeciesId}';
+            evolucion.fromSpeciesName ?? 'Pokémon ${evolucion.fromSpeciesId}';
       }
     }
 
@@ -103,14 +96,12 @@ class PokemonEvolutionsWidget extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 12),
-
         if (evolutions.isEmpty)
           const Text('No evoluciona')
         else
           ...origenes.entries.map(
-                (origen) => _construirRama(
+            (origen) => _construirRama(
               origen.key,
               origen.value,
             ),

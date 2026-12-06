@@ -55,9 +55,7 @@ class CatalogoPreferenciasStore {
             datos['busqueda'] is String ? datos['busqueda'] as String : '',
         tipoId: tipo is int && tipo >= 1 && tipo <= 18 ? tipo : null,
         orden: orden,
-        generacionId: generacion is int &&
-            generacion >= 1 &&
-            generacion <= 9
+        generacionId: generacion is int && generacion >= 1 && generacion <= 9
             ? generacion
             : null,
         ascendente:

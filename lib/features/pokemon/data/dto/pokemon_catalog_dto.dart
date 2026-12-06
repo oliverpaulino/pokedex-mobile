@@ -1,3 +1,4 @@
+import '../../domain/failures.dart';
 import '../graphql/__generated__/pokemon_catalog.data.gql.dart';
 
 class PokemonCatalogDto {
@@ -10,11 +11,18 @@ class PokemonCatalogDto {
   });
 
   factory PokemonCatalogDto.fromGraphql(GPokemonCatalogData data) {
+    final totalCount = data.pokemon_aggregate.aggregate?.count;
+
+    if (totalCount == null) {
+      throw const PartialResponseFailure(
+        'La respuesta no contiene el total del catalogo',
+      );
+    }
+
     return PokemonCatalogDto(
       pokemons:
-          data.pokemon.map(PokemonDto.fromGraphql).toList(growable: false),
-      totalCount:
-          data.pokemon_aggregate.aggregate?.count ?? data.pokemon.length,
+      data.pokemon.map(PokemonDto.fromGraphql).toList(growable: false),
+      totalCount: totalCount,
     );
   }
 }
@@ -47,17 +55,17 @@ class PokemonDto {
         .where((entry) => entry.type != null)
         .map(
           (entry) => PokemonTypeDto(
-            id: entry.type!.id,
-            name: entry.type!.name,
-            slot: entry.slot,
-          ),
-        )
+        id: entry.type!.id,
+        name: entry.type!.name,
+        slot: entry.slot,
+      ),
+    )
         .toList();
 
     types.sort((a, b) => a.slot.compareTo(b.slot));
 
     final sprites =
-        data.pokemonsprites.isEmpty ? null : data.pokemonsprites.first;
+    data.pokemonsprites.isEmpty ? null : data.pokemonsprites.first;
 
     return PokemonDto(
       id: data.id,
@@ -76,6 +84,7 @@ class PokemonDto {
 
   static String? _cleanUrl(String? value) {
     final trimmed = value?.trim();
+
     if (trimmed == null || trimmed.isEmpty) {
       return null;
     }
@@ -114,8 +123,8 @@ class CatalogPokemonStatsDto {
   });
 
   static CatalogPokemonStatsDto? fromGraphql(
-    Iterable<GPokemonCatalogData_pokemon_stats> rows,
-  ) {
+      Iterable<GPokemonCatalogData_pokemon_stats> rows,
+      ) {
     final values = <String, int>{};
 
     for (final row in rows) {

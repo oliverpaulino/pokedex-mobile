@@ -281,8 +281,10 @@ class PokemonDetailMapper {
   List<TypesCompanion> toEfficacyTypeTables(PokemonDetailDto dto) {
     final tipos = <int, String>{};
     for (final efficacy in dto.typeEfficacies) {
-      tipos.putIfAbsent(efficacy.attackingTypeId, () => efficacy.attackingTypeName);
-      tipos.putIfAbsent(efficacy.defendingTypeId, () => efficacy.defendingTypeName);
+      tipos.putIfAbsent(
+          efficacy.attackingTypeId, () => efficacy.attackingTypeName);
+      tipos.putIfAbsent(
+          efficacy.defendingTypeId, () => efficacy.defendingTypeName);
     }
 
     return tipos.entries

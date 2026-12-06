@@ -23,7 +23,6 @@ class PokemonStatsWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-
         _barra('HP', stats.hp, Colors.green),
         _barra('Ataque', stats.attack, Colors.orange),
         _barra('Defensa', stats.defense, Colors.amber),
@@ -38,9 +37,7 @@ class PokemonStatsWidget extends StatelessWidget {
           Colors.teal,
         ),
         _barra('Velocidad', stats.speed, Colors.pink),
-
         const Divider(),
-
         Text(
           'Total: ${stats.total}',
           style: const TextStyle(

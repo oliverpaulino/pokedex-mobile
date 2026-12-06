@@ -1,3 +1,4 @@
+
 # ADR-004 — Indicador de conectividad con health check real
 
 - **Estado:** Aceptada
@@ -6,30 +7,78 @@
 
 ## Contexto
 
-El indicador global debe distinguir «sin Internet» de «hay red pero la API no responde» (IND-02, IND-05). También debe separar conexión de sincronización: estar online no significa que los datos estén actualizados.
+El indicador global debe distinguir la ausencia de conectividad de red
+de la indisponibilidad del servicio GraphQL (IND-02, IND-05).
+También debe separar conexión de sincronización: estar online no
+significa que los datos estén actualizados.
+
+El indicador debe reaccionar automáticamente a los cambios de red,
+evitar parpadeos y permitir la navegación durante la sincronización.
 
 ## Decisión
 
-- `ConnectionChecker.check()` ejecuta una consulta real a la API: `fetchCatalog(limit: 1, offset: 0)` con timeout de **5 s**.
+- `connectivity_plus` detecta la presencia de interfaces de red
+  y notifica sus cambios.
+- `ConnectionChecker.check()` ejecuta una consulta real a la API:
+  `fetchCatalog(limit: 1, offset: 0)` con timeout de 5 segundos.
 - Traducción del resultado:
-  - éxito → `online`;
-  - `NetworkFailure` → `offline`;
-  - timeout, error GraphQL, rate limit u otro fallo → `serviceUnavailable`.
-- `connectionStatusProvider` emite `checking`, hace una comprobación al iniciarse y repite cada **30 s** con `Timer.periodic`.
-- `IndicadorConectividad` compone dos dimensiones:
-  - si la carga está `running`, muestra **Sincronizando**;
-  - si no, muestra **Online**, **Offline**, **Servicio no disponible** o **Verificando conexión**.
-- Siempre combina icono + texto + `Semantics`, y en una segunda línea muestra `SQLite · Última sync: ...`.
+  - ausencia de interfaces de red → `offline`;
+  - consulta GraphQL exitosa → `online`;
+  - fallo remoto con red presente → `serviceUnavailable`.
+- `ConnectionMonitor` administra el estado mediante un `Notifier`
+  de Riverpod.
+- La disponibilidad se comprueba al iniciar la aplicación, ante
+  cambios de red y periódicamente cada 30 segundos.
+- Los fallos conocidos del catálogo y del detalle se notifican
+  inmediatamente al monitor de conectividad.
+- Se aplica histéresis asimétrica: los fallos se reflejan inmediatamente,
+  mientras que la recuperación requiere una segunda comprobación
+  después de 2 segundos.
+- Se utiliza un identificador de revisión para evitar que respuestas
+  antiguas sobrescriban estados de conectividad más recientes.
+- `SyncActivity` mantiene un contador reactivo de sincronizaciones
+  activas del catálogo y de los detalles individuales.
+- `IndicadorConectividad` compone ambas dimensiones:
+  - sin conectividad, muestra Offline;
+  - con un fallo remoto conocido y red presente, muestra
+    Servicio no disponible;
+  - durante una sincronización con conexión disponible o en
+    verificación, muestra Sincronizando;
+  - con el servicio disponible y sin sincronización, muestra Online.
+- El indicador utiliza una barra de progreso indeterminada durante
+  la sincronización, sin bloquear la navegación.
+- Siempre combina icono, texto y Semantics, mostrando la procedencia
+  local de los datos, la última sincronización del catálogo y
+  el estado de espera de reintento cuando corresponda.
 
 ## Alternativas consideradas
 
-1. **`connectivity_plus` / monitor del SO:** dice si hay Wi-Fi o datos móviles, pero no si GraphQL responde; puede marcar «online» falsamente.
-2. **Hacer ping al host:** el servidor puede responder aunque la API falle.
-3. **Mostrar solo el estado de sincronización:** no distingue offline de «servicio no disponible».
-4. **Comprobar solo al abrir la pantalla:** el indicador quedaría desactualizado.
+1. Utilizar exclusivamente connectivity_plus: permite conocer
+   las interfaces de red disponibles, pero no garantiza que
+   GraphQL responda correctamente.
+2. Hacer ping al host: el servidor puede responder aunque
+   la API falle.
+3. Mostrar solo el estado de sincronización: no distingue
+   offline de servicio no disponible.
+4. Comprobar solo al abrir la pantalla: el indicador quedaría
+   desactualizado.
+5. Utilizar un booleano para indicar sincronización: no permite
+   representar correctamente varias operaciones simultáneas.
 
 ## Consecuencias
 
-- **Positivo:** el indicador refleja la disponibilidad real del servicio, no solo la presencia de red; el usuario puede seguir navegando mientras sincroniza.
-- **Negativo:** genera una petición pequeña cada 30 s y puede tardar hasta ese intervalo en reflejar un cambio breve de conectividad.
-- **Relación con la sincronización:** conexión y sincronización son independientes. El estado `running` se lee de `sync_metadata` (ver [ADR-003](ADR-003-sincronizacion-offline-first.md)), no del health check.
+- Positivo: el indicador refleja la disponibilidad conocida
+  del servicio y permite navegar mientras se sincroniza.
+- Positivo: la recuperación confirmada reduce los cambios visuales
+  molestos ante variaciones breves.
+- Positivo: los fallos de consultas remotas pueden reflejarse
+  sin esperar al siguiente health check.
+- Negativo: se agrega la dependencia connectivity_plus y se
+  realizan comprobaciones periódicas adicionales.
+- Limitación: una interfaz de red activa no garantiza acceso
+  efectivo a Internet.
+- Limitación: una caída silenciosa del servicio puede no detectarse
+  hasta la siguiente consulta o comprobación periódica.
+- Relación con la sincronización: la actividad actual se mantiene
+  en memoria mediante SyncActivity. Los resultados, errores y
+  fechas de sincronización se conservan en sync_metadata.

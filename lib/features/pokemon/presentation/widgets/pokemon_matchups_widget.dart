@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class PokemonMatchupsWidget extends StatelessWidget {
@@ -29,7 +28,6 @@ class PokemonMatchupsWidget extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         Wrap(
           spacing: 8,
           children: tipos.map((tipo) {
@@ -38,7 +36,6 @@ class PokemonMatchupsWidget extends StatelessWidget {
             );
           }).toList(),
         ),
-
         const SizedBox(height: 12),
       ],
     );
@@ -56,9 +53,7 @@ class PokemonMatchupsWidget extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 12),
-
         if (multiplicadores.isEmpty)
           const Text('Información no disponible')
         else ...[

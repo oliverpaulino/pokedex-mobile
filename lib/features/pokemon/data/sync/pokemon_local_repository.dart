@@ -1,3 +1,4 @@
+
 import 'package:drift/drift.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_orden.dart';
 
@@ -5,6 +6,7 @@ import '../../../../core/database/app_database.dart' hide Pokemon, PokemonType;
 import '../../domain/entities.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
+import 'catalog_integrity.dart';
 
 class PokemonLocalRepository implements PokemonRepository {
   final AppDatabase db;
@@ -58,7 +60,7 @@ class PokemonLocalRepository implements PokemonRepository {
 
       resultado.putIfAbsent(
         id,
-        () => Pokemon(
+            () => Pokemon(
           id: id,
           number: fila.read<int>('number'),
           name: fila.read<String>('name'),
@@ -108,7 +110,6 @@ class PokemonLocalRepository implements PokemonRepository {
     OrdenPokemon orden = OrdenPokemon.numero,
     bool ascendente = true,
   }) {
-
     // Elegir ASC o DESC.
     final direccion = ascendente ? 'ASC' : 'DESC';
 
@@ -146,7 +147,6 @@ class PokemonLocalRepository implements PokemonRepository {
         )
       ''';
 
-
     final filtroGeneracion = generacionId == null
         ? ''
         : '''
@@ -158,33 +158,28 @@ class PokemonLocalRepository implements PokemonRepository {
       )
     ''';
 
-    // Los valores se envian como parametros SQL.
-
-// Preparar el texto de búsqueda.
+    // Preparar el texto de búsqueda.
     final textoBusqueda = search.trim();
 
-// Permitir búsquedas como 25, 0025 o #0025.
+    // Permitir búsquedas como 25, 0025 o #0025.
     final numeroBusqueda = int.tryParse(
       textoBusqueda.replaceFirst('#', ''),
     );
 
-// Elegir si buscamos por nombre o número nacional.
+    // Elegir si buscamos por nombre o número nacional.
     final filtroBusqueda = numeroBusqueda != null
         ? 'p.national_dex_number = ?'
         : 'LOWER(p.name) LIKE LOWER(?)';
 
-// Parámetros de la consulta SQL.
+    // Parámetros de la consulta SQL.
     final variables = [
       if (numeroBusqueda != null)
         Variable.withInt(numeroBusqueda)
       else
         Variable.withString('%$textoBusqueda%'),
-
       if (tipoId != null) Variable.withInt(tipoId),
       if (generacionId != null) Variable.withInt(generacionId),
     ];
-
-
 
     final sql = '''
   $consulta
@@ -201,19 +196,18 @@ class PokemonLocalRepository implements PokemonRepository {
   ORDER BY $ordenSql, pt.slot ASC
 ''';
 
-
     return db
         .customSelect(
-          sql,
-          variables: variables,
-          readsFrom: {
-            db.pokemons,
-            db.types,
-            db.pokemonSpecies,
-            db.pokemonTypes,
-            db.pokemonStats,
-          },
-        )
+      sql,
+      variables: variables,
+      readsFrom: {
+        db.pokemons,
+        db.types,
+        db.pokemonSpecies,
+        db.pokemonTypes,
+        db.pokemonStats,
+      },
+    )
         .watch()
         .map(convertir);
   }
@@ -223,86 +217,71 @@ class PokemonLocalRepository implements PokemonRepository {
   Future<void> savePokemon(List<Pokemon> pokemons) async {
     validar(pokemons);
 
+    final integrity = CatalogIntegrity(db);
+
     await db.transaction(() async {
       for (final pokemon in pokemons) {
-        // Insertar o actualizar el Pokemon.
-
+        if (!await integrity.needsRestore(pokemon)) {
+          continue;
+        }
 
         final speciesId = pokemon.speciesId;
         final speciesName = pokemon.speciesName;
 
-// Guardar la especie antes del Pokemon, por la clave foranea.
         if (speciesId != null &&
             speciesName != null &&
             speciesName.isNotEmpty) {
-          await db.into(db.pokemonSpecies).insert(
+          await db.into(db.pokemonSpecies).insertOnConflictUpdate(
             PokemonSpeciesCompanion.insert(
               id: Value(speciesId),
               name: speciesName,
               generationId: Value(pokemon.generationId),
             ),
-            mode: InsertMode.insertOrIgnore,
           );
-
-          // Actualizar solo la generacion para no borrar
-          // los demas datos de la especie.
-          if (pokemon.generationId != null) {
-            await (db.update(db.pokemonSpecies)
-              ..where((tabla) => tabla.id.equals(speciesId)))
-                .write(
-              PokemonSpeciesCompanion(
-                generationId: Value(pokemon.generationId),
-              ),
-            );
-          }
         }
 
-
         await db.into(db.pokemons).insertOnConflictUpdate(
-              PokemonsCompanion.insert(
-                id: Value(pokemon.id),
-                nationalDexNumber: pokemon.number,
-                name: pokemon.name,
-                imageUrl: Value(pokemon.imageUrl),
-                spriteUrl: pokemon.spriteUrl != null
-                    ? Value(pokemon.spriteUrl)
-                    : const Value.absent(),
-                speciesId: speciesId != null &&
-                    speciesName != null &&
-                    speciesName.isNotEmpty
-                    ? Value(speciesId)
-                    : const Value.absent(),
-                updatedAt: Value(DateTime.now()),
-              ),
-            );
+          PokemonsCompanion.insert(
+            id: Value(pokemon.id),
+            nationalDexNumber: pokemon.number,
+            name: pokemon.name,
+            isDefault: const Value(true),
+            imageUrl: Value(pokemon.imageUrl),
+            spriteUrl: Value(pokemon.spriteUrl),
+            speciesId: speciesId != null &&
+                speciesName != null &&
+                speciesName.isNotEmpty
+                ? Value(speciesId)
+                : const Value.absent(),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
 
         // Eliminar las relaciones antiguas de tipos.
         await (db.delete(db.pokemonTypes)
-              ..where(
+          ..where(
                 (tabla) => tabla.pokemonId.equals(pokemon.id),
-              ))
+          ))
             .go();
-
-        // Guardar los tipos actuales.
 
         // Guardar los tipos actuales.
         for (var i = 0; i < pokemon.types.length; i++) {
           final tipo = pokemon.types[i];
 
           await db.into(db.types).insertOnConflictUpdate(
-                TypesCompanion.insert(
-                  id: Value(tipo.id),
-                  name: tipo.name,
-                ),
-              );
+            TypesCompanion.insert(
+              id: Value(tipo.id),
+              name: tipo.name,
+            ),
+          );
 
           await db.into(db.pokemonTypes).insert(
-                PokemonTypesCompanion.insert(
-                  pokemonId: pokemon.id,
-                  typeId: tipo.id,
-                  slot: i + 1,
-                ),
-              );
+            PokemonTypesCompanion.insert(
+              pokemonId: pokemon.id,
+              typeId: tipo.id,
+              slot: i + 1,
+            ),
+          );
         }
 
         // Guardar las estadisticas una sola vez por Pokemon.
@@ -310,16 +289,16 @@ class PokemonLocalRepository implements PokemonRepository {
 
         if (stats != null) {
           await db.into(db.pokemonStats).insertOnConflictUpdate(
-                PokemonStatsCompanion.insert(
-                  pokemonId: Value(pokemon.id),
-                  hp: stats.hp,
-                  attack: stats.attack,
-                  defense: stats.defense,
-                  specialAttack: stats.specialAttack,
-                  specialDefense: stats.specialDefense,
-                  speed: stats.speed,
-                ),
-              );
+            PokemonStatsCompanion.insert(
+              pokemonId: Value(pokemon.id),
+              hp: stats.hp,
+              attack: stats.attack,
+              defense: stats.defense,
+              specialAttack: stats.specialAttack,
+              specialDefense: stats.specialDefense,
+              speed: stats.speed,
+            ),
+          );
         }
       }
     });

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/catalog_load.dart';
+import '../../domain/entities.dart';
 import '../../domain/failures.dart';
 import '../../domain/pokemon_repository.dart';
 import '../../domain/sync_policy.dart';
@@ -25,6 +26,9 @@ class CatalogLoader {
   final DateTime Function() now;
   final SyncPolicy policy;
 
+  final void Function()? onRemoteFailure;
+  final void Function(int)? onActivityChanged;
+
   Future<void>? _activeLoad;
 
   CatalogLoader({
@@ -39,11 +43,12 @@ class CatalogLoader {
     int Function(int max)? randomInt,
     this.now = DateTime.now,
     this.policy = SyncPolicy.standard,
+    this.onRemoteFailure,
+    this.onActivityChanged,
   })  : sleep = sleep ?? ((duration) => Future<void>.delayed(duration)),
         randomInt = randomInt ?? Random().nextInt;
 
-  /// Carga solo si el catalogo no tiene una sincronizacion exitosa vigente.
-  /// Tambien reintenta cuando la ultima operacion fallo.
+  /// Carga si los datos vencieron o la ultima operacion no se completo.
   Future<void> loadIfStale({DateTime? now}) async {
     final info = await store.read();
     final stale = policy.isCatalogStale(
@@ -51,7 +56,7 @@ class CatalogLoader {
       now: now ?? this.now(),
     );
 
-    if (!stale && info.status != CatalogLoadStatus.failed) {
+    if (!stale && info.status == CatalogLoadStatus.success) {
       return;
     }
 
@@ -77,77 +82,133 @@ class CatalogLoader {
   Future<void> _run() async {
     await store.markRunning();
 
-    try {
-      var offset = 0;
-      var hasMore = true;
+    // Notificar que comenzó una sincronización.
+    onActivityChanged?.call(1);
 
-      while (hasMore) {
+    try {
+      final pokemons = <Pokemon>[];
+      final ids = <int>{};
+
+      var offset = 0;
+      int? expectedTotal;
+
+      while (true) {
         final page = await _fetchPageWithRetry(offset: offset);
         final totalCount = page.totalCount;
 
-        if (page.pokemons.isEmpty) {
-          if (totalCount > offset) {
+        if (totalCount <= 0 ||
+            (expectedTotal != null && expectedTotal != totalCount) ||
+            page.pokemons.isEmpty ||
+            page.pokemons.length > pageSize ||
+            offset + page.pokemons.length > totalCount) {
+          onRemoteFailure?.call();
+
+          throw const GraphqlFailure(
+            'El catalogo remoto esta incompleto o es inconsistente',
+          );
+        }
+
+        expectedTotal ??= totalCount;
+
+        final entities = mapper.toEntities(page);
+
+        for (final pokemon in entities) {
+          if (!ids.add(pokemon.id)) {
+            onRemoteFailure?.call();
+
             throw const GraphqlFailure(
-              'La API devolvio una pagina vacia antes de completar el catalogo',
+              'La API devolvio Pokemon duplicados',
             );
           }
-          hasMore = false;
-        } else {
-          final entities = mapper.toEntities(page);
-          await repository.savePokemon(entities);
-          offset += entities.length;
 
-          hasMore = totalCount > 0 && offset < totalCount;
+          pokemons.add(pokemon);
+        }
+
+        offset += entities.length;
+
+        debugPrint(
+          'Catalogo descargado: $offset/$totalCount',
+        );
+
+        if (offset == totalCount) {
+          break;
         }
       }
 
-      await store.markSuccess(now());
+      // Confirmar datos y metadatos juntos.
+      await store.db.transaction(() async {
+        await repository.savePokemon(pokemons);
+        await store.markSuccess(now());
+      });
+
+      debugPrint(
+        'Sincronizacion completada: ${pokemons.length} Pokemon',
+      );
     } on AppFailure catch (failure) {
       debugPrint(
         'Sincronización fallida: ${failure.runtimeType}: ${failure.message}',
       );
+
       await store.markFailed(
         errorCode: failure.code,
         errorMessage: failure.message,
       );
     } catch (error) {
       debugPrint('Sincronización fallida: $error');
+
       await store.markFailed(
         errorCode: 'unknown',
         errorMessage: error.toString(),
       );
+    } finally {
+      // Notificar que terminó, independientemente del resultado.
+      onActivityChanged?.call(-1);
     }
   }
 
-  Future<PokemonCatalogDto> _fetchPageWithRetry({required int offset}) async {
+  Future<PokemonCatalogDto> _fetchPageWithRetry({
+    required int offset,
+  }) async {
     var attempt = 0;
     var backoff = initialBackoff;
 
     while (attempt < maxAttempts) {
       attempt++;
+
       try {
         return await remoteDataSource.fetchCatalog(
           limit: pageSize,
           offset: offset,
         );
       } on AppFailure catch (failure) {
-        final canRetry = _isRetryable(failure) && attempt < maxAttempts;
+        // Informar inmediatamente al monitor de un fallo remoto.
+        if (_isRetryable(failure) || failure is UnknownFailure) {
+          onRemoteFailure?.call();
+        }
+
+        final canRetry = _isRetryable(failure) &&
+            attempt < maxAttempts;
+
         if (!canRetry) {
           rethrow;
         }
 
         final delay = _retryDelay(backoff);
+
         debugPrint(
           '${failure.runtimeType}: ${failure.message}. '
-          'Reintento ${attempt + 1}/$maxAttempts en '
-          '${delay.inMilliseconds}ms (backoff + jitter)',
+              'Reintento ${attempt + 1}/$maxAttempts en '
+              '${delay.inMilliseconds}ms (backoff + jitter)',
         );
+
         await store.markWaitingRetry(
           errorCode: failure.code,
           errorMessage: failure.message,
         );
+
         await sleep(delay);
         await store.markRunning();
+
         backoff *= 2;
       }
     }
@@ -161,7 +222,10 @@ class CatalogLoader {
     final milliseconds = backoff.inMilliseconds;
     final lower = milliseconds ~/ 2;
     final span = milliseconds - lower + 1;
-    return Duration(milliseconds: lower + randomInt(span));
+
+    return Duration(
+      milliseconds: lower + randomInt(span),
+    );
   }
 
   bool _isRetryable(AppFailure failure) {

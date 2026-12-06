@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../domain/pokemon_detail.dart';
@@ -12,8 +11,7 @@ class PokemonMovesWidget extends StatefulWidget {
   });
 
   @override
-  State<PokemonMovesWidget> createState() =>
-      _PokemonMovesWidgetState();
+  State<PokemonMovesWidget> createState() => _PokemonMovesWidgetState();
 }
 
 class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
@@ -24,24 +22,19 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
   @override
   Widget build(BuildContext context) {
     // Obtener las versiones disponibles sin repetir.
-    final versiones = widget.moves
-        .map((m) => m.versionGroup)
-        .toSet()
-        .toList();
+    final versiones = widget.moves.map((m) => m.versionGroup).toSet().toList();
 
     if (versiones.isEmpty) {
       return const Text('Movimientos no disponibles');
     }
 
     // Seleccionar una version disponible.
-    final versionActual = versiones.contains(_version)
-        ? _version!
-        : versiones.first;
+    final versionActual =
+        versiones.contains(_version) ? _version! : versiones.first;
 
     // Filtrar por version y metodo.
     final movimientos = widget.moves.where((m) {
-      return m.versionGroup == versionActual &&
-          m.learnMethod == _metodo;
+      return m.versionGroup == versionActual && m.learnMethod == _metodo;
     }).toList();
 
     // Ordenar por nivel o nombre.
@@ -157,9 +150,7 @@ class _PokemonMovesWidgetState extends State<PokemonMovesWidget> {
                 return ListTile(
                   title: Text(m.name),
                   trailing: Text(
-                    _metodo == 'level-up'
-                        ? '${m.levelLearned}'
-                        : '-',
+                    _metodo == 'level-up' ? '${m.levelLearned}' : '-',
                   ),
                 );
               },
