@@ -278,6 +278,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
           itemCount: estado.pokemons.length,
           itemBuilder: (context, index) {
             final pokemon = estado.pokemons[index];
+            final heroTag = 'catalogo-${pokemon.id}';
 
             return Card(
               child: ListTile(
@@ -290,26 +291,32 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                       builder: (_) => PokemonDetallePantalla(
                         pokemonId: pokemon.id,
                         pokemonLocal: pokemon,
+                        heroTag: heroTag,
                       ),
                     ),
                   );
                 },
-                leading: SizedBox(
-                  width: 60,
-                  height: 60,
-                  child: pokemon.imageUrl != null &&
-                      pokemon.imageUrl!.isNotEmpty
-                      ? CachedNetworkImage(
-                    imageUrl: pokemon.imageUrl!,
-                    fit: BoxFit.contain,
-                    placeholder: (context, url) => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-                    errorWidget: (context, url, error) =>
-                    const Icon(Icons.catching_pokemon),
-                  )
-                      : const Icon(Icons.catching_pokemon),
+
+                leading: Hero(
+                  tag: heroTag,
+                  child: SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: pokemon.imageUrl != null &&
+                        pokemon.imageUrl!.isNotEmpty
+                        ? CachedNetworkImage(
+                      imageUrl: pokemon.imageUrl!,
+                      fit: BoxFit.contain,
+                      placeholder: (context, url) => const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                      errorWidget: (context, url, error) =>
+                      const Icon(Icons.catching_pokemon),
+                    )
+                        : const Icon(Icons.catching_pokemon),
+                  ),
                 ),
+
                 title: Text(
                   pokemon.name,
                   style: const TextStyle(

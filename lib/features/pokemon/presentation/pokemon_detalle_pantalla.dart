@@ -23,11 +23,14 @@ import 'pokemon_detail_provider.dart';
 class PokemonDetallePantalla extends ConsumerStatefulWidget {
   final int pokemonId;
   final Pokemon? pokemonLocal;
+  final String? heroTag;
 
   const PokemonDetallePantalla({
     super.key,
     required this.pokemonId,
     this.pokemonLocal,
+    this.heroTag,
+
   });
 
   @override
@@ -138,6 +141,30 @@ class _PokemonDetallePantallaState
       },
     );
   }
+  Widget _mostrarImagenHero(
+      String? imageUrl,
+      String? spriteUrl,
+      ) {
+    final imagen = SizedBox(
+      height: 220,
+      width: double.infinity,
+      child: _mostrarImagen(
+        imageUrl,
+        spriteUrl,
+      ),
+    );
+
+    final tag = widget.heroTag;
+
+    if (tag == null) {
+      return imagen;
+    }
+
+    return Hero(
+      tag: tag,
+      child: imagen,
+    );
+  }
 
   Widget _mostrarIdentidad(
       String nombre,
@@ -174,13 +201,10 @@ class _PokemonDetallePantallaState
         ],
 
 
-        SizedBox(
-          height: 220,
-          child: _mostrarImagen(
-            verShiny ? arteShiny : imageUrl,
-            verShiny ? spriteShiny : spriteUrl,
-          ),
-        ),
+        _mostrarImagenHero(
+        verShiny ? arteShiny : imageUrl,
+    verShiny ? spriteShiny : spriteUrl,
+    ),
 
         if (tieneShiny)
           SwitchListTile(
