@@ -100,6 +100,7 @@ class FavoritosPantalla extends ConsumerWidget {
             itemCount: pokemons.length,
             itemBuilder: (context, index) {
               final pokemon = pokemons[index];
+              final heroTag = 'favoritos-${pokemon.id}';
 
               final imagen =
               pokemon.imageUrl != null &&
@@ -110,24 +111,23 @@ class FavoritosPantalla extends ConsumerWidget {
               return Card(
                 key: ValueKey(pokemon.id),
                 child: ListTile(
-                  leading: SizedBox(
-                    width: 60,
-                    height: 60,
-                    child: imagen != null &&
-                        imagen.isNotEmpty
-                        ? CachedNetworkImage(
-                      imageUrl: imagen,
-                      fit: BoxFit.contain,
-                      errorWidget:
-                          (context, url, error) =>
-                      const Icon(
-                        Icons.catching_pokemon,
-                      ),
-                    )
-                        : const Icon(
-                      Icons.catching_pokemon,
+
+                  leading: Hero(
+                    tag: heroTag,
+                    child: SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: imagen != null && imagen.isNotEmpty
+                          ? CachedNetworkImage(
+                        imageUrl: imagen,
+                        fit: BoxFit.contain,
+                        errorWidget: (context, url, error) =>
+                        const Icon(Icons.catching_pokemon),
+                      )
+                          : const Icon(Icons.catching_pokemon),
                     ),
                   ),
+
                   title: Text(
                     pokemon.name,
                     style: const TextStyle(
@@ -161,6 +161,7 @@ class FavoritosPantalla extends ConsumerWidget {
                             PokemonDetallePantalla(
                               pokemonId: pokemon.id,
                               pokemonLocal: pokemon,
+                              heroTag: heroTag,
                             ),
                       ),
                     );
