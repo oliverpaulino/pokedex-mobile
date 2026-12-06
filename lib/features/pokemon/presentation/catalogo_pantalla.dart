@@ -426,13 +426,12 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
             onPressed: _abrirPokemonPorId,
           ),
         ],
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(64),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 6,
-            ),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(
+            MediaQuery.textScalerOf(context).scale(76),
+          ),
+          child: const Padding(
+            padding: EdgeInsets.all(12),
             child: IndicadorConectividad(),
           ),
         ),

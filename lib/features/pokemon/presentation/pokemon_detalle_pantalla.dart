@@ -242,10 +242,17 @@ class _PokemonDetallePantallaState
         ],
 
 
-        _mostrarImagenHero(
-        verShiny ? arteShiny : imageUrl,
-    verShiny ? spriteShiny : spriteUrl,
-    ),
+        Semantics(
+          image: true,
+          label: context.tr(
+            'Imagen de $nombre',
+            'Image of $nombre',
+          ),
+          child: _mostrarImagenHero(
+            verShiny ? arteShiny : imageUrl,
+            verShiny ? spriteShiny : spriteUrl,
+          ),
+        ),
 
         if (tieneShiny)
           SwitchListTile(
@@ -474,9 +481,11 @@ class _PokemonDetallePantallaState
         ],
 
         // Mantener el resto del AppBar.
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(64),
-          child: Padding(
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(
+            MediaQuery.textScalerOf(context).scale(76),
+          ),
+          child: const Padding(
             padding: EdgeInsets.all(12),
             child: IndicadorConectividad(),
           ),
