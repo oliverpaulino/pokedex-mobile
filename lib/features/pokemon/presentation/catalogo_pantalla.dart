@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:pokedex/features/favorites/presentation/boton_favorito.dart';
+import 'package:pokedex/features/pokemon/data/sync/connection_checker.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_orden.dart';
 import 'package:pokedex/features/pokemon/presentation/catalogo_filtros_provider.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_detalle_pantalla.dart';
@@ -185,6 +186,8 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
     final filtros = ref.watch(filtrosCatalogoProvider);
     final busqueda = filtros.busqueda;
     final estado = ref.watch(catalogoStateProvider(busqueda));
+    final conexion = ref.watch(connectionStatusProvider);
+    final sinInternet = conexion == ConnectionStatus.offline;
 
     final hayFiltrosActivos = busqueda.isNotEmpty ||
         filtros.tipoId != null ||
@@ -205,39 +208,99 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
       );
 
       // 2. Estado vacío.
+
     } else if (estado.status == CatalogoStatus.empty) {
       contenido = _refrescable(
         Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                hayFiltrosActivos
-                    ? context.tr(
-                  'No hay coincidencias entre los Pokémon descargados '
-                      'para esta búsqueda o estos filtros.',
-                  'No downloaded Pokémon match your search or filters.',
-                )
-                    : context.tr(
-                  'Todavía no hay Pokémon guardados',
-                  'No Pokémon have been saved yet',
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  hayFiltrosActivos
+                      ? Icons.search_off
+                      : sinInternet
+                      ? Icons.wifi_off
+                      : Icons.catching_pokemon,
+                  size: 56,
+                  color: Theme.of(context)
+                      .colorScheme.onSurfaceVariant,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              if (!hayFiltrosActivos &&
-                  load.status != CatalogLoadStatus.failed) ...[
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: _actualizarCatalogo,
-                  child: Text(
-                    context.tr('Reintentar', 'Retry'),
+
+                const SizedBox(height: 16),
+
+                Text(
+                  hayFiltrosActivos
+                      ? context.tr(
+                    'No hay coincidencias entre los Pokémon descargados.',
+                    'No matches among downloaded Pokémon.',
+                  )
+                      : context.tr(
+                    'Todavía no hay Pokémon guardados',
+                    'No Pokémon have been saved yet',
                   ),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+
+                const SizedBox(height: 8),
+
+                if (hayFiltrosActivos && catalogoIncompleto)
+                  Text(
+                    context.tr(
+                      'El Pokémon podría existir en PokeAPI, '
+                          'pero todavía no estar descargado.',
+                      'The Pokémon may exist in PokeAPI '
+                          'but may not have been downloaded yet.',
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                if (sinInternet)
+                  Text(
+                    context.tr(
+                      'Conéctate a Internet para descargar más Pokémon.',
+                      'Connect to the internet to download more Pokémon.',
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                const SizedBox(height: 16),
+
+                if (hayFiltrosActivos)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.filter_alt_off),
+                    label: Text(
+                      context.tr(
+                        'Limpiar filtros',
+                        'Clear filters',
+                      ),
+                    ),
+                    onPressed: () {
+                      _debounce?.cancel();
+                      _busquedaController.clear();
+
+                      ref
+                          .read(filtrosCatalogoProvider.notifier)
+                          .limpiar();
+                    },
+                  ),
+
+                if (!sinInternet)
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.refresh),
+                    label: Text(
+                      context.tr('Reintentar', 'Retry'),
+                    ),
+                    onPressed: _actualizarCatalogo,
+                  ),
               ],
-            ],
+            ),
           ),
         ),
       );
+
 
       // 3. Estado de error.
     } else if (estado.status == CatalogoStatus.error) {

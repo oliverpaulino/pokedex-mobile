@@ -44,6 +44,47 @@ class _PokemonDetallePantallaState
   bool _shiny = false;
   String? _errorActualizacion;
 
+
+  String _mensajeErrorDetalle(AppFailure error) {
+    return switch (error.code) {
+      'network' => context.tr(
+        'Sin conexión a Internet.',
+        'No internet connection.',
+      ),
+
+      'timeout' => context.tr(
+        'La API tardó demasiado en responder.',
+        'The API took too long to respond.',
+      ),
+
+      'graphql' => context.tr(
+        'El servicio de PokeAPI no está disponible.',
+        'The PokeAPI service is unavailable.',
+      ),
+
+      'partial_response' => context.tr(
+        'La API devolvió información incompleta.',
+        'The API returned incomplete information.',
+      ),
+
+      'rate_limit' => context.tr(
+        'Demasiadas solicitudes. Inténtalo más tarde.',
+        'Too many requests. Try again later.',
+      ),
+
+      'database' => context.tr(
+        'No se pudieron guardar los datos del Pokémon.',
+        'Could not save Pokémon data.',
+      ),
+
+      _ => context.tr(
+        'No se pudo actualizar el Pokémon.',
+        'Could not update Pokémon.',
+      ),
+    };
+  }
+
+
   @override
   void initState() {
     super.initState();
@@ -74,7 +115,7 @@ class _PokemonDetallePantallaState
       if (!mounted) return;
 
       setState(() {
-        _errorActualizacion = error.message;
+        _errorActualizacion = _mensajeErrorDetalle(error);
       });
     } catch (_) {
       if (!mounted) return;
