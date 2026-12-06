@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app/providers.dart';
+import 'core/localization/idioma.dart';
 import 'features/pokemon/presentation/catalogo_pantalla.dart';
+import 'features/trivia/presentation/trivia_pantalla.dart';
+import 'features/settings/presentation/settings_pantalla.dart';
+import 'features/settings/presentation/settings_provider.dart';
 
 void main() {
   runApp(
@@ -17,20 +22,85 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Mantiene activos los disparadores de sincronizacion (inicio,
-    // reconexion e intervalo periodico).
     ref.watch(catalogSyncSchedulerProvider);
+
+    final idioma = ref.watch(idiomaProvider).asData?.value
+        ?? const Locale('es');
 
     return MaterialApp(
       title: 'Pokédex',
       debugShowCheckedModeBanner: false,
+      locale: idioma,
+      supportedLocales: const [
+        Locale('es'),
+        Locale('en'),
+      ],
+      localizationsDelegates:
+      GlobalMaterialLocalizations.delegates,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.red,
         ),
         useMaterial3: true,
       ),
-      home: const CatalogoPantalla(),
+      home: const PantallaPrincipal(),
+    );
+  }
+}
+
+class PantallaPrincipal extends StatefulWidget {
+  const PantallaPrincipal({super.key});
+
+  @override
+  State<PantallaPrincipal> createState() =>
+      _PantallaPrincipalState();
+}
+
+class _PantallaPrincipalState
+    extends State<PantallaPrincipal> {
+  int _indice = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _indice,
+        children: [
+          const CatalogoPantalla(),
+          if (_indice == 1)
+            const TriviaPantalla()
+          else
+            const SizedBox.shrink(),
+          const SettingsPantalla(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _indice,
+        onDestinationSelected: (indice) {
+          setState(() {
+            _indice = indice;
+          });
+        },
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.catching_pokemon),
+            label: context.tr('Catálogo', 'Catalog'),
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(Icons.quiz),
+            label: 'Trivia',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: context.tr(
+              'Configuración',
+              'Settings',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

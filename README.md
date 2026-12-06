@@ -77,8 +77,8 @@ Definidas en `pubspec.yaml`:
   valida/persiste antes de emitirse a la UI.
 - **PA-08:** la caída de GraphQL puede simularse desde el botón de depuración
   del indicador de conectividad, sin desconectar la red ni reconstruir la app.
-- Detalle: [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) y
-  [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md).
+- Detalle: [ADR-002](docs/adr/graphql-paginacion.md) y
+  [ADR-003](docs/adr/sincronizacion-offline-first.md).
 
 ## Integridad del catálogo (POK-29 / PA-16)
 
@@ -197,7 +197,7 @@ Una barra de progreso indeterminada proporciona retroalimentación
 durante la sincronización sin bloquear la navegación.
 
 Para más información, consultar
-[ADR-004](docs/adr/ADR-004-indicador-conectividad.md).
+[ADR-004](docs/adr/indicador-conectividad.md).
 
 ## Decisiones arquitectónicas (ADR)
 
@@ -206,10 +206,10 @@ consecuencias de forma breve:
 
 | ADR | Decisión |
 | --- | --- |
-| [ADR-001](docs/adr/ADR-001-arquitectura-por-capas.md) | Capas por funcionalidad y base local como fuente de verdad de la interfaz. |
-| [ADR-002](docs/adr/ADR-002-graphql-paginacion.md) | GraphQL con Ferry, paginación `limit`/`offset`, timeout y errores traducidos. |
-| [ADR-003](docs/adr/ADR-003-sincronizacion-offline-first.md) | Carga desde `offset = 0`, comprobación SHA-256, restauración mediante upsert y reintentos con backoff. |
-| [ADR-004](docs/adr/ADR-004-indicador-conectividad.md) | Indicador con detección de red, health check real de GraphQL, histéresis y contador de sincronizaciones activas. |
+| [ADR-001](docs/adr/arquitectura-por-capas.md) | Capas por funcionalidad y base local como fuente de verdad de la interfaz. |
+| [ADR-002](docs/adr/graphql-paginacion.md) | GraphQL con Ferry, paginación `limit`/`offset`, timeout y errores traducidos. |
+| [ADR-003](docs/adr/sincronizacion-offline-first.md) | Carga desde `offset = 0`, comprobación SHA-256, restauración mediante upsert y reintentos con backoff. |
+| [ADR-004](docs/adr/indicador-conectividad.md) | Indicador con detección de red, health check real de GraphQL, histéresis y contador de sincronizaciones activas. |
 
 ## Limitaciones conocidas del avance
 
