@@ -14,4 +14,5 @@ abstract class PokemonRepository {
   Future<Pokemon?> getPokemon(int id);
 
   Future<void> savePokemon(List<Pokemon> pokemon);
+  Stream<List<Pokemon>> watchFavoritePokemon();
 }
