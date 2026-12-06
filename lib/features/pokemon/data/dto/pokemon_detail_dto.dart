@@ -42,7 +42,10 @@ class PokemonDetailDto {
     this.shinyFrontUrl,
   });
 
-  factory PokemonDetailDto.fromGraphql(GPokemonDetailData data) {
+  factory PokemonDetailDto.fromGraphql(
+      GPokemonDetailData data, {
+        String lang = 'es',
+      }) {
     final pokemon = data.pokemon.isEmpty ? null : data.pokemon.first;
     if (pokemon == null) {
       throw const ValidationFailure('La respuesta no trae Pokemon');
@@ -59,18 +62,32 @@ class PokemonDetailDto {
         .where((entry) => entry.type != null)
         .map(
           (entry) => PokemonTypeDto(
-            id: entry.type!.id,
-            name: entry.type!.name,
-            slot: entry.slot,
-          ),
-        )
+        id: entry.type!.id,
+        name: _pickLocalizedText(
+          entry.type!.names,
+          lang: lang,
+          getLang: (item) => item.language?.name,
+          getText: (item) => item.name,
+          fallback: entry.type!.name,
+        ),
+        slot: entry.slot,
+      ),
+    )
         .toList();
     types.sort((a, b) => a.slot.compareTo(b.slot));
 
     final eggGroups = speciesData.eggGroups
         .map((entry) => entry.egggroup)
         .where((group) => group != null)
-        .map((group) => group!.name.trim())
+        .map(
+          (group) => _pickLocalizedText(
+        group!.names,
+        lang: lang,
+        getLang: (item) => item.language?.name,
+        getText: (item) => item.name,
+        fallback: group.name,
+      ).trim(),
+    )
         .where((name) => name.isNotEmpty)
         .toList();
     eggGroups.sort();
@@ -93,6 +110,7 @@ class PokemonDetailDto {
       final trigger = detail?.trigger?.name.trim() ?? '';
       final condition = detail?.condition_expression.trim() ?? '';
       final minLevel = detail?.min_level;
+      final levelLabel = lang == 'en' ? 'Level $minLevel' : 'Nivel $minLevel';
       final evolution = PokemonEvolutionDto(
         fromSpeciesId: from,
         toSpeciesId: chain.id,
@@ -100,8 +118,8 @@ class PokemonDetailDto {
         triggerDetail: condition.isNotEmpty
             ? condition
             : minLevel == null
-                ? null
-                : 'Nivel $minLevel',
+            ? null
+            : levelLabel,
       );
 
       final key = '${evolution.fromSpeciesId}:'
@@ -114,11 +132,11 @@ class PokemonDetailDto {
     final variants = speciesData.variants
         .map(
           (variant) => PokemonVariantDto(
-            id: variant.id,
-            name: variant.name,
-            isDefault: variant.is_default,
-          ),
-        )
+        id: variant.id,
+        name: variant.name,
+        isDefault: variant.is_default,
+      ),
+    )
         .toList();
     variants.sort((a, b) => a.id.compareTo(b.id));
 
@@ -134,7 +152,13 @@ class PokemonDetailDto {
 
       final dto = PokemonMoveDto(
         id: move.id,
-        name: move.name,
+        name: _pickLocalizedText(
+          move.names,
+          lang: lang,
+          getLang: (item) => item.language?.name,
+          getText: (item) => item.name,
+          fallback: move.name,
+        ),
         versionGroup: versionGroup,
         learnMethod: method,
         levelLearned: entry.level,
@@ -168,6 +192,14 @@ class PokemonDetailDto {
       }
     }
 
+    final localizedSpeciesName = _pickLocalizedText(
+      speciesData.names,
+      lang: lang,
+      getLang: (item) => item.language?.name,
+      getText: (item) => item.name,
+      fallback: speciesData.name,
+    );
+
     return PokemonDetailDto(
       id: pokemon.id,
       name: pokemon.name,
@@ -180,17 +212,23 @@ class PokemonDetailDto {
       shinyFrontUrl: _cleanUrl(sprites?.shinyFront.value),
       species: PokemonSpeciesDto(
         id: speciesData.id,
-        name: speciesData.name,
+        name: localizedSpeciesName,
         generationId: speciesData.generation_id,
         evolutionChainId: speciesData.evolution_chain_id,
         eggGroups: List.unmodifiable(eggGroups),
         chainSpecies: chainSpecies
             .map(
               (chain) => PokemonChainSpeciesDto(
-                id: chain.id,
-                name: chain.name,
-              ),
-            )
+            id: chain.id,
+            name: _pickLocalizedText(
+              chain.names,
+              lang: lang,
+              getLang: (item) => item.language?.name,
+              getText: (item) => item.name,
+              fallback: chain.name,
+            ),
+          ),
+        )
             .toList(growable: false),
       ),
       types: List.unmodifiable(types),
@@ -199,13 +237,23 @@ class PokemonDetailDto {
           .where((entry) => entry.ability != null)
           .map(
             (entry) => PokemonAbilityDto(
-              id: entry.ability!.id,
-              name: entry.ability!.name,
-              effectSummary: _cleanEffect(entry.ability!.effects),
-              isHidden: entry.is_hidden,
-              slot: entry.slot,
-            ),
-          )
+          id: entry.ability!.id,
+          name: _pickLocalizedText(
+            entry.ability!.names,
+            lang: lang,
+            getLang: (item) => item.language?.name,
+            getText: (item) => item.name,
+            fallback: entry.ability!.name,
+          ),
+          effectSummary: _resolveAbilityDescription(
+            flavorTexts: entry.ability!.flavorTexts,
+            effects: entry.ability!.effects,
+            lang: lang,
+          ),
+          isHidden: entry.is_hidden,
+          slot: entry.slot,
+        ),
+      )
           .toList(growable: false),
       moves: List.unmodifiable(moves),
       variants: List.unmodifiable(variants),
@@ -294,15 +342,73 @@ class PokemonDetailDto {
     return trimmed;
   }
 
+  static String? _cleanText(String? value) {
+    final normalized = value?.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (normalized == null || normalized.isEmpty) {
+      return null;
+    }
+    return normalized;
+  }
+
+  static String _pickLocalizedText<T>(
+      Iterable<T> items, {
+        required String lang,
+        required String? Function(T item) getLang,
+        required String? Function(T item) getText,
+        required String fallback,
+      }) {
+    String? englishFallback;
+
+    for (final item in items) {
+      final itemLang = getLang(item);
+      final text = _cleanText(getText(item));
+      if (text == null) continue;
+
+      if (itemLang == lang) {
+        return text;
+      }
+      if (itemLang == 'en' && englishFallback == null) {
+        englishFallback = text;
+      }
+    }
+
+    return englishFallback ?? fallback;
+  }
+
+  static String? _resolveAbilityDescription({
+    required Iterable<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+    flavorTexts,
+    required Iterable<GPokemonDetailData_pokemon_abilities_ability_effects>
+    effects,
+    required String lang,
+  }) {
+    String? englishFlavor;
+
+    for (final item in flavorTexts) {
+      final itemLang = item.language?.name;
+      final text = _cleanText(item.flavor_text);
+      if (text == null) continue;
+
+      if (itemLang == lang) {
+        return text;
+      }
+      if (itemLang == 'en' && englishFlavor == null) {
+        englishFlavor = text;
+      }
+    }
+
+    return englishFlavor ?? _cleanEffect(effects);
+  }
+
   static String? _cleanEffect(
-    Iterable<GPokemonDetailData_pokemon_abilities_ability_effects> effects,
-  ) {
+      Iterable<GPokemonDetailData_pokemon_abilities_ability_effects> effects,
+      ) {
     for (final effect in effects) {
-      final short = _cleanUrl(effect.short_effect);
+      final short = _cleanText(effect.short_effect);
       if (short != null) {
         return short;
       }
-      final full = _cleanUrl(effect.effect);
+      final full = _cleanText(effect.effect);
       if (full != null) {
         return full;
       }
@@ -354,8 +460,8 @@ class PokemonStatsDto {
   });
 
   factory PokemonStatsDto.fromGraphql(
-    Iterable<GPokemonDetailData_pokemon_stats> entries,
-  ) {
+      Iterable<GPokemonDetailData_pokemon_stats> entries,
+      ) {
     final values = <String, int>{};
     for (final entry in entries) {
       final name = entry.stat?.name.trim().replaceAll('_', '-');
@@ -376,11 +482,11 @@ class PokemonStatsDto {
 
   bool get isValid =>
       hp > 0 &&
-      attack >= 0 &&
-      defense >= 0 &&
-      specialAttack >= 0 &&
-      specialDefense >= 0 &&
-      speed >= 0;
+          attack >= 0 &&
+          defense >= 0 &&
+          specialAttack >= 0 &&
+          specialDefense >= 0 &&
+          speed >= 0;
 }
 
 class PokemonAbilityDto {

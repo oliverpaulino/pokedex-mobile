@@ -27,13 +27,25 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(GPokemonDetailData_pokemon_abilities.serializer)
       ..add(GPokemonDetailData_pokemon_abilities_ability.serializer)
       ..add(GPokemonDetailData_pokemon_abilities_ability_effects.serializer)
+      ..add(GPokemonDetailData_pokemon_abilities_ability_flavorTexts.serializer)
+      ..add(GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+          .serializer)
+      ..add(GPokemonDetailData_pokemon_abilities_ability_names.serializer)
+      ..add(GPokemonDetailData_pokemon_abilities_ability_names_language
+          .serializer)
       ..add(GPokemonDetailData_pokemon_moves.serializer)
       ..add(GPokemonDetailData_pokemon_moves_method.serializer)
       ..add(GPokemonDetailData_pokemon_moves_move.serializer)
+      ..add(GPokemonDetailData_pokemon_moves_move_names.serializer)
+      ..add(GPokemonDetailData_pokemon_moves_move_names_language.serializer)
       ..add(GPokemonDetailData_pokemon_moves_versionGroup.serializer)
       ..add(GPokemonDetailData_pokemon_species.serializer)
       ..add(GPokemonDetailData_pokemon_species_eggGroups.serializer)
       ..add(GPokemonDetailData_pokemon_species_eggGroups_egggroup.serializer)
+      ..add(GPokemonDetailData_pokemon_species_eggGroups_egggroup_names
+          .serializer)
+      ..add(GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+          .serializer)
       ..add(GPokemonDetailData_pokemon_species_evolutionChain.serializer)
       ..add(
           GPokemonDetailData_pokemon_species_evolutionChain_species.serializer)
@@ -42,12 +54,21 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(
           GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions_trigger
               .serializer)
+      ..add(GPokemonDetailData_pokemon_species_evolutionChain_species_names
+          .serializer)
+      ..add(
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+              .serializer)
+      ..add(GPokemonDetailData_pokemon_species_names.serializer)
+      ..add(GPokemonDetailData_pokemon_species_names_language.serializer)
       ..add(GPokemonDetailData_pokemon_species_variants.serializer)
       ..add(GPokemonDetailData_pokemon_sprites.serializer)
       ..add(GPokemonDetailData_pokemon_stats.serializer)
       ..add(GPokemonDetailData_pokemon_stats_stat.serializer)
       ..add(GPokemonDetailData_pokemon_types.serializer)
       ..add(GPokemonDetailData_pokemon_types_type.serializer)
+      ..add(GPokemonDetailData_pokemon_types_type_names.serializer)
+      ..add(GPokemonDetailData_pokemon_types_type_names_language.serializer)
       ..add(GPokemonDetailData_typeEfficacies.serializer)
       ..add(GPokemonDetailData_typeEfficacies_attackingType.serializer)
       ..add(GPokemonDetailData_typeEfficacies_defendingType.serializer)
@@ -2423,20 +2444,35 @@ Serializers _$serializers = (Serializers().toBuilder()
           () => ListBuilder<GPokemonDetailData_typeEfficacies>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_abilities_ability_names)
+          ]),
+          () =>
+              ListBuilder<GPokemonDetailData_pokemon_abilities_ability_names>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
+            const FullType(
+                GPokemonDetailData_pokemon_abilities_ability_flavorTexts)
+          ]),
+          () => ListBuilder<
+              GPokemonDetailData_pokemon_abilities_ability_flavorTexts>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
             const FullType(GPokemonDetailData_pokemon_abilities_ability_effects)
           ]),
           () => ListBuilder<
               GPokemonDetailData_pokemon_abilities_ability_effects>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [
-            const FullType(GPokemonDetailData_pokemon_species_eggGroups)
+            const FullType(GPokemonDetailData_pokemon_moves_move_names)
           ]),
-          () => ListBuilder<GPokemonDetailData_pokemon_species_eggGroups>())
+          () => ListBuilder<GPokemonDetailData_pokemon_moves_move_names>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [
-            const FullType(GPokemonDetailData_pokemon_species_variants)
+            const FullType(
+                GPokemonDetailData_pokemon_species_eggGroups_egggroup_names)
           ]),
-          () => ListBuilder<GPokemonDetailData_pokemon_species_variants>())
+          () => ListBuilder<
+              GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [
             const FullType(
@@ -2447,10 +2483,31 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [
             const FullType(
+                GPokemonDetailData_pokemon_species_evolutionChain_species_names)
+          ]),
+          () => ListBuilder<
+              GPokemonDetailData_pokemon_species_evolutionChain_species_names>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
+            const FullType(
                 GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions)
           ]),
           () => ListBuilder<
               GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions>())
+      ..addBuilderFactory(
+          const FullType(BuiltList,
+              const [const FullType(GPokemonDetailData_pokemon_species_names)]),
+          () => ListBuilder<GPokemonDetailData_pokemon_species_names>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_species_eggGroups)
+          ]),
+          () => ListBuilder<GPokemonDetailData_pokemon_species_eggGroups>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_species_variants)
+          ]),
+          () => ListBuilder<GPokemonDetailData_pokemon_species_variants>())
       ..addBuilderFactory(
           const FullType(BuiltList,
               const [const FullType(GPokemonDetailData_pokemon_types)]),
@@ -2471,6 +2528,11 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList,
               const [const FullType(GPokemonDetailData_pokemon_moves)]),
           () => ListBuilder<GPokemonDetailData_pokemon_moves>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_types_type_names)
+          ]),
+          () => ListBuilder<GPokemonDetailData_pokemon_types_type_names>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Gability_bool_exp)]),
           () => ListBuilder<Gability_bool_exp>())

@@ -1,7 +1,7 @@
 # Detalle de una forma concreta por id estable de PokeAPI.
 # Una sola peticion entrega identidad, artworks, stats, habilidades,
 # movimientos, formas y la cadena evolutiva completa (con sus ramas).
-query PokemonDetail($id: Int!) {
+query PokemonDetail($id: Int!, $lang: String!) {
   pokemon(where: { id: { _eq: $id } }, limit: 1) {
     id
     name
@@ -16,10 +16,26 @@ query PokemonDetail($id: Int!) {
       generation_id
       evolution_chain_id
       evolves_from_species_id
+      names: pokemonspeciesnames(
+        where: { language: { name: { _in: [$lang, "en"] } } }
+      ) {
+        name
+        language {
+          name
+        }
+      }
       eggGroups: pokemonegggroups {
         egggroup {
           id
           name
+          names: egggroupnames(
+            where: { language: { name: { _in: [$lang, "en"] } } }
+          ) {
+            name
+            language {
+              name
+            }
+          }
         }
       }
       # Formas/variantes: cada forma es una fila de `pokemon`.
@@ -33,6 +49,14 @@ query PokemonDetail($id: Int!) {
           id
           name
           evolves_from_species_id
+          names: pokemonspeciesnames(
+            where: { language: { name: { _in: [$lang, "en"] } } }
+          ) {
+            name
+            language {
+              name
+            }
+          }
           evolutions: pokemonevolutions(order_by: { id: asc }) {
             min_level
             condition_expression
@@ -49,6 +73,14 @@ query PokemonDetail($id: Int!) {
       type {
         id
         name
+        names: typenames(
+          where: { language: { name: { _in: [$lang, "en"] } } }
+        ) {
+          name
+          language {
+            name
+          }
+        }
       }
     }
 
@@ -73,6 +105,24 @@ query PokemonDetail($id: Int!) {
       ability {
         id
         name
+        names: abilitynames(
+          where: { language: { name: { _in: [$lang, "en"] } } }
+        ) {
+          name
+          language {
+            name
+          }
+        }
+        flavorTexts: abilityflavortexts(
+          where: { language: { name: { _in: [$lang, "en"] } } }
+          order_by: { version_group_id: desc }
+          limit: 4
+        ) {
+          flavor_text
+          language {
+            name
+          }
+        }
         effects: abilityeffecttexts(
           where: { language: { name: { _eq: "en" } } }
           limit: 1
@@ -95,6 +145,14 @@ query PokemonDetail($id: Int!) {
       move {
         id
         name
+        names: movenames(
+          where: { language: { name: { _in: [$lang, "en"] } } }
+        ) {
+          name
+          language {
+            name
+          }
+        }
       }
       method: movelearnmethod {
         name

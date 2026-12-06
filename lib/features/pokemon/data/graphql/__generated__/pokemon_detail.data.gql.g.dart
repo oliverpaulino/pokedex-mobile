@@ -13,12 +13,24 @@ Serializer<GPokemonDetailData_pokemon> _$gPokemonDetailDataPokemonSerializer =
 Serializer<GPokemonDetailData_pokemon_species>
     _$gPokemonDetailDataPokemonSpeciesSerializer =
     _$GPokemonDetailData_pokemon_speciesSerializer();
+Serializer<GPokemonDetailData_pokemon_species_names>
+    _$gPokemonDetailDataPokemonSpeciesNamesSerializer =
+    _$GPokemonDetailData_pokemon_species_namesSerializer();
+Serializer<GPokemonDetailData_pokemon_species_names_language>
+    _$gPokemonDetailDataPokemonSpeciesNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_species_names_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_species_eggGroups>
     _$gPokemonDetailDataPokemonSpeciesEggGroupsSerializer =
     _$GPokemonDetailData_pokemon_species_eggGroupsSerializer();
 Serializer<GPokemonDetailData_pokemon_species_eggGroups_egggroup>
     _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupSerializer =
     _$GPokemonDetailData_pokemon_species_eggGroups_egggroupSerializer();
+Serializer<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>
+    _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupNamesSerializer =
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesSerializer();
+Serializer<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language>
+    _$gPokemonDetailDataPokemonSpeciesEggGroupsEgggroupNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_species_variants>
     _$gPokemonDetailDataPokemonSpeciesVariantsSerializer =
     _$GPokemonDetailData_pokemon_species_variantsSerializer();
@@ -28,6 +40,13 @@ Serializer<GPokemonDetailData_pokemon_species_evolutionChain>
 Serializer<GPokemonDetailData_pokemon_species_evolutionChain_species>
     _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesSerializer =
     _$GPokemonDetailData_pokemon_species_evolutionChain_speciesSerializer();
+Serializer<GPokemonDetailData_pokemon_species_evolutionChain_species_names>
+    _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesNamesSerializer =
+    _$GPokemonDetailData_pokemon_species_evolutionChain_species_namesSerializer();
+Serializer<
+        GPokemonDetailData_pokemon_species_evolutionChain_species_names_language>
+    _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions>
     _$gPokemonDetailDataPokemonSpeciesEvolutionChainSpeciesEvolutionsSerializer =
     _$GPokemonDetailData_pokemon_species_evolutionChain_species_evolutionsSerializer();
@@ -41,6 +60,12 @@ Serializer<GPokemonDetailData_pokemon_types>
 Serializer<GPokemonDetailData_pokemon_types_type>
     _$gPokemonDetailDataPokemonTypesTypeSerializer =
     _$GPokemonDetailData_pokemon_types_typeSerializer();
+Serializer<GPokemonDetailData_pokemon_types_type_names>
+    _$gPokemonDetailDataPokemonTypesTypeNamesSerializer =
+    _$GPokemonDetailData_pokemon_types_type_namesSerializer();
+Serializer<GPokemonDetailData_pokemon_types_type_names_language>
+    _$gPokemonDetailDataPokemonTypesTypeNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_types_type_names_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_sprites>
     _$gPokemonDetailDataPokemonSpritesSerializer =
     _$GPokemonDetailData_pokemon_spritesSerializer();
@@ -56,6 +81,18 @@ Serializer<GPokemonDetailData_pokemon_abilities>
 Serializer<GPokemonDetailData_pokemon_abilities_ability>
     _$gPokemonDetailDataPokemonAbilitiesAbilitySerializer =
     _$GPokemonDetailData_pokemon_abilities_abilitySerializer();
+Serializer<GPokemonDetailData_pokemon_abilities_ability_names>
+    _$gPokemonDetailDataPokemonAbilitiesAbilityNamesSerializer =
+    _$GPokemonDetailData_pokemon_abilities_ability_namesSerializer();
+Serializer<GPokemonDetailData_pokemon_abilities_ability_names_language>
+    _$gPokemonDetailDataPokemonAbilitiesAbilityNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_abilities_ability_names_languageSerializer();
+Serializer<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+    _$gPokemonDetailDataPokemonAbilitiesAbilityFlavorTextsSerializer =
+    _$GPokemonDetailData_pokemon_abilities_ability_flavorTextsSerializer();
+Serializer<GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language>
+    _$gPokemonDetailDataPokemonAbilitiesAbilityFlavorTextsLanguageSerializer =
+    _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_abilities_ability_effects>
     _$gPokemonDetailDataPokemonAbilitiesAbilityEffectsSerializer =
     _$GPokemonDetailData_pokemon_abilities_ability_effectsSerializer();
@@ -65,6 +102,12 @@ Serializer<GPokemonDetailData_pokemon_moves>
 Serializer<GPokemonDetailData_pokemon_moves_move>
     _$gPokemonDetailDataPokemonMovesMoveSerializer =
     _$GPokemonDetailData_pokemon_moves_moveSerializer();
+Serializer<GPokemonDetailData_pokemon_moves_move_names>
+    _$gPokemonDetailDataPokemonMovesMoveNamesSerializer =
+    _$GPokemonDetailData_pokemon_moves_move_namesSerializer();
+Serializer<GPokemonDetailData_pokemon_moves_move_names_language>
+    _$gPokemonDetailDataPokemonMovesMoveNamesLanguageSerializer =
+    _$GPokemonDetailData_pokemon_moves_move_names_languageSerializer();
 Serializer<GPokemonDetailData_pokemon_moves_method>
     _$gPokemonDetailDataPokemonMovesMethodSerializer =
     _$GPokemonDetailData_pokemon_moves_methodSerializer();
@@ -324,6 +367,11 @@ class _$GPokemonDetailData_pokemon_speciesSerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_species_names)
+          ])),
       'eggGroups',
       serializers.serialize(object.eggGroups,
           specifiedType: const FullType(BuiltList, const [
@@ -401,6 +449,12 @@ class _$GPokemonDetailData_pokemon_speciesSerializer
           result.evolves_from_species_id = serializers.deserialize(value,
               specifiedType: const FullType(int)) as int?;
           break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(GPokemonDetailData_pokemon_species_names)
+              ]))! as BuiltList<Object?>);
+          break;
         case 'eggGroups':
           result.eggGroups.replace(serializers.deserialize(value,
               specifiedType: const FullType(BuiltList, const [
@@ -418,6 +472,126 @@ class _$GPokemonDetailData_pokemon_speciesSerializer
                   specifiedType: const FullType(
                       GPokemonDetailData_pokemon_species_evolutionChain))!
               as GPokemonDetailData_pokemon_species_evolutionChain);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_namesSerializer
+    implements StructuredSerializer<GPokemonDetailData_pokemon_species_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_names,
+    _$GPokemonDetailData_pokemon_species_names
+  ];
+  @override
+  final String wireName = 'GPokemonDetailData_pokemon_species_names';
+
+  @override
+  Iterable<Object?> serialize(
+      Serializers serializers, GPokemonDetailData_pokemon_species_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_species_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = GPokemonDetailData_pokemon_species_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_species_names_language))!
+              as GPokemonDetailData_pokemon_species_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_species_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_names_language,
+    _$GPokemonDetailData_pokemon_species_names_language
+  ];
+  @override
+  final String wireName = 'GPokemonDetailData_pokemon_species_names_language';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_species_names_language object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_names_language deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = GPokemonDetailData_pokemon_species_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
       }
     }
@@ -512,6 +686,12 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroupSerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(
+                GPokemonDetailData_pokemon_species_eggGroups_egggroup_names)
+          ])),
     ];
 
     return result;
@@ -537,6 +717,141 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroupSerializer
         case 'id':
           result.id = serializers.deserialize(value,
               specifiedType: const FullType(int))! as int;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(
+                    GPokemonDetailData_pokemon_species_eggGroups_egggroup_names)
+              ]))! as BuiltList<Object?>);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_eggGroups_egggroup_names,
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_species_eggGroups_egggroup_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language))!
+              as GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language,
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language';
+
+  @override
+  Iterable<Object?> serialize(
+      Serializers serializers,
+      GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+          object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+      deserialize(Serializers serializers, Iterable<Object?> serialized,
+          {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
         case 'name':
           result.name = serializers.deserialize(value,
@@ -701,6 +1016,12 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_speciesSerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(
+                GPokemonDetailData_pokemon_species_evolutionChain_species_names)
+          ])),
       'evolutions',
       serializers.serialize(object.evolutions,
           specifiedType: const FullType(BuiltList, const [
@@ -747,12 +1068,147 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_speciesSerializer
           result.evolves_from_species_id = serializers.deserialize(value,
               specifiedType: const FullType(int)) as int?;
           break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(
+                    GPokemonDetailData_pokemon_species_evolutionChain_species_names)
+              ]))! as BuiltList<Object?>);
+          break;
         case 'evolutions':
           result.evolutions.replace(serializers.deserialize(value,
               specifiedType: const FullType(BuiltList, const [
                 const FullType(
                     GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions)
               ]))! as BuiltList<Object?>);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_evolutionChain_species_namesSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_evolutionChain_species_names,
+    _$GPokemonDetailData_pokemon_species_evolutionChain_species_names
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_species_evolutionChain_species_names';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_species_evolutionChain_species_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_species_evolutionChain_species_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_species_evolutionChain_species_names_language))!
+              as GPokemonDetailData_pokemon_species_evolutionChain_species_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_species_evolutionChain_species_names_language,
+    _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_species_evolutionChain_species_names_language';
+
+  @override
+  Iterable<Object?> serialize(
+      Serializers serializers,
+      GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+          object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+      deserialize(Serializers serializers, Iterable<Object?> serialized,
+          {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
       }
     }
@@ -990,6 +1446,11 @@ class _$GPokemonDetailData_pokemon_types_typeSerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_types_type_names)
+          ])),
     ];
 
     return result;
@@ -1014,6 +1475,135 @@ class _$GPokemonDetailData_pokemon_types_typeSerializer
         case 'id':
           result.id = serializers.deserialize(value,
               specifiedType: const FullType(int))! as int;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(GPokemonDetailData_pokemon_types_type_names)
+              ]))! as BuiltList<Object?>);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_types_type_namesSerializer
+    implements
+        StructuredSerializer<GPokemonDetailData_pokemon_types_type_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_types_type_names,
+    _$GPokemonDetailData_pokemon_types_type_names
+  ];
+  @override
+  final String wireName = 'GPokemonDetailData_pokemon_types_type_names';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_types_type_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_types_type_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_types_type_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = GPokemonDetailData_pokemon_types_type_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_types_type_names_language))!
+              as GPokemonDetailData_pokemon_types_type_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_types_type_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_types_type_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_types_type_names_language,
+    _$GPokemonDetailData_pokemon_types_type_names_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_types_type_names_language';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_types_type_names_language object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_types_type_names_language deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_types_type_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
         case 'name':
           result.name = serializers.deserialize(value,
@@ -1321,6 +1911,17 @@ class _$GPokemonDetailData_pokemon_abilities_abilitySerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_abilities_ability_names)
+          ])),
+      'flavorTexts',
+      serializers.serialize(object.flavorTexts,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(
+                GPokemonDetailData_pokemon_abilities_ability_flavorTexts)
+          ])),
       'effects',
       serializers.serialize(object.effects,
           specifiedType: const FullType(BuiltList, const [
@@ -1355,12 +1956,277 @@ class _$GPokemonDetailData_pokemon_abilities_abilitySerializer
           result.name = serializers.deserialize(value,
               specifiedType: const FullType(String))! as String;
           break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(
+                    GPokemonDetailData_pokemon_abilities_ability_names)
+              ]))! as BuiltList<Object?>);
+          break;
+        case 'flavorTexts':
+          result.flavorTexts.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(
+                    GPokemonDetailData_pokemon_abilities_ability_flavorTexts)
+              ]))! as BuiltList<Object?>);
+          break;
         case 'effects':
           result.effects.replace(serializers.deserialize(value,
               specifiedType: const FullType(BuiltList, const [
                 const FullType(
                     GPokemonDetailData_pokemon_abilities_ability_effects)
               ]))! as BuiltList<Object?>);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_namesSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_abilities_ability_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_abilities_ability_names,
+    _$GPokemonDetailData_pokemon_abilities_ability_names
+  ];
+  @override
+  final String wireName = 'GPokemonDetailData_pokemon_abilities_ability_names';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_abilities_ability_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_abilities_ability_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = GPokemonDetailData_pokemon_abilities_ability_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_abilities_ability_names_language))!
+              as GPokemonDetailData_pokemon_abilities_ability_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_abilities_ability_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_abilities_ability_names_language,
+    _$GPokemonDetailData_pokemon_abilities_ability_names_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_abilities_ability_names_language';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_abilities_ability_names_language object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names_language deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_flavorTextsSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_abilities_ability_flavorTexts,
+    _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_abilities_ability_flavorTexts';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_abilities_ability_flavorTexts object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'flavor_text',
+      serializers.serialize(object.flavor_text,
+          specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'flavor_text':
+          result.flavor_text = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language))!
+              as GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language,
+    _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
       }
     }
@@ -1549,6 +2415,11 @@ class _$GPokemonDetailData_pokemon_moves_moveSerializer
       serializers.serialize(object.id, specifiedType: const FullType(int)),
       'name',
       serializers.serialize(object.name, specifiedType: const FullType(String)),
+      'names',
+      serializers.serialize(object.names,
+          specifiedType: const FullType(BuiltList, const [
+            const FullType(GPokemonDetailData_pokemon_moves_move_names)
+          ])),
     ];
 
     return result;
@@ -1573,6 +2444,135 @@ class _$GPokemonDetailData_pokemon_moves_moveSerializer
         case 'id':
           result.id = serializers.deserialize(value,
               specifiedType: const FullType(int))! as int;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'names':
+          result.names.replace(serializers.deserialize(value,
+              specifiedType: const FullType(BuiltList, const [
+                const FullType(GPokemonDetailData_pokemon_moves_move_names)
+              ]))! as BuiltList<Object?>);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_moves_move_namesSerializer
+    implements
+        StructuredSerializer<GPokemonDetailData_pokemon_moves_move_names> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_moves_move_names,
+    _$GPokemonDetailData_pokemon_moves_move_names
+  ];
+  @override
+  final String wireName = 'GPokemonDetailData_pokemon_moves_move_names';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_moves_move_names object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+    Object? value;
+    value = object.language;
+    if (value != null) {
+      result
+        ..add('language')
+        ..add(serializers.serialize(value,
+            specifiedType: const FullType(
+                GPokemonDetailData_pokemon_moves_move_names_language)));
+    }
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_names deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = GPokemonDetailData_pokemon_moves_move_namesBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'name':
+          result.name = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
+        case 'language':
+          result.language.replace(serializers.deserialize(value,
+                  specifiedType: const FullType(
+                      GPokemonDetailData_pokemon_moves_move_names_language))!
+              as GPokemonDetailData_pokemon_moves_move_names_language);
+          break;
+      }
+    }
+
+    return result.build();
+  }
+}
+
+class _$GPokemonDetailData_pokemon_moves_move_names_languageSerializer
+    implements
+        StructuredSerializer<
+            GPokemonDetailData_pokemon_moves_move_names_language> {
+  @override
+  final Iterable<Type> types = const [
+    GPokemonDetailData_pokemon_moves_move_names_language,
+    _$GPokemonDetailData_pokemon_moves_move_names_language
+  ];
+  @override
+  final String wireName =
+      'GPokemonDetailData_pokemon_moves_move_names_language';
+
+  @override
+  Iterable<Object?> serialize(Serializers serializers,
+      GPokemonDetailData_pokemon_moves_move_names_language object,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result = <Object?>[
+      '__typename',
+      serializers.serialize(object.G__typename,
+          specifiedType: const FullType(String)),
+      'name',
+      serializers.serialize(object.name, specifiedType: const FullType(String)),
+    ];
+
+    return result;
+  }
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_names_language deserialize(
+      Serializers serializers, Iterable<Object?> serialized,
+      {FullType specifiedType = FullType.unspecified}) {
+    final result =
+        GPokemonDetailData_pokemon_moves_move_names_languageBuilder();
+
+    final iterator = serialized.iterator;
+    while (iterator.moveNext()) {
+      final key = iterator.current! as String;
+      iterator.moveNext();
+      final Object? value = iterator.current;
+      switch (key) {
+        case '__typename':
+          result.G__typename = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
           break;
         case 'name':
           result.name = serializers.deserialize(value,
@@ -2309,6 +3309,8 @@ class _$GPokemonDetailData_pokemon_species
   @override
   final int? evolves_from_species_id;
   @override
+  final BuiltList<GPokemonDetailData_pokemon_species_names> names;
+  @override
   final BuiltList<GPokemonDetailData_pokemon_species_eggGroups> eggGroups;
   @override
   final BuiltList<GPokemonDetailData_pokemon_species_variants> variants;
@@ -2327,6 +3329,7 @@ class _$GPokemonDetailData_pokemon_species
       this.generation_id,
       this.evolution_chain_id,
       this.evolves_from_species_id,
+      required this.names,
       required this.eggGroups,
       required this.variants,
       this.evolutionChain})
@@ -2350,6 +3353,7 @@ class _$GPokemonDetailData_pokemon_species
         generation_id == other.generation_id &&
         evolution_chain_id == other.evolution_chain_id &&
         evolves_from_species_id == other.evolves_from_species_id &&
+        names == other.names &&
         eggGroups == other.eggGroups &&
         variants == other.variants &&
         evolutionChain == other.evolutionChain;
@@ -2364,6 +3368,7 @@ class _$GPokemonDetailData_pokemon_species
     _$hash = $jc(_$hash, generation_id.hashCode);
     _$hash = $jc(_$hash, evolution_chain_id.hashCode);
     _$hash = $jc(_$hash, evolves_from_species_id.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
     _$hash = $jc(_$hash, eggGroups.hashCode);
     _$hash = $jc(_$hash, variants.hashCode);
     _$hash = $jc(_$hash, evolutionChain.hashCode);
@@ -2380,6 +3385,7 @@ class _$GPokemonDetailData_pokemon_species
           ..add('generation_id', generation_id)
           ..add('evolution_chain_id', evolution_chain_id)
           ..add('evolves_from_species_id', evolves_from_species_id)
+          ..add('names', names)
           ..add('eggGroups', eggGroups)
           ..add('variants', variants)
           ..add('evolutionChain', evolutionChain))
@@ -2420,6 +3426,12 @@ class GPokemonDetailData_pokemon_speciesBuilder
   set evolves_from_species_id(int? evolves_from_species_id) =>
       _$this._evolves_from_species_id = evolves_from_species_id;
 
+  ListBuilder<GPokemonDetailData_pokemon_species_names>? _names;
+  ListBuilder<GPokemonDetailData_pokemon_species_names> get names =>
+      _$this._names ??= ListBuilder<GPokemonDetailData_pokemon_species_names>();
+  set names(ListBuilder<GPokemonDetailData_pokemon_species_names>? names) =>
+      _$this._names = names;
+
   ListBuilder<GPokemonDetailData_pokemon_species_eggGroups>? _eggGroups;
   ListBuilder<GPokemonDetailData_pokemon_species_eggGroups> get eggGroups =>
       _$this._eggGroups ??=
@@ -2459,6 +3471,7 @@ class GPokemonDetailData_pokemon_speciesBuilder
       _generation_id = $v.generation_id;
       _evolution_chain_id = $v.evolution_chain_id;
       _evolves_from_species_id = $v.evolves_from_species_id;
+      _names = $v.names.toBuilder();
       _eggGroups = $v.eggGroups.toBuilder();
       _variants = $v.variants.toBuilder();
       _evolutionChain = $v.evolutionChain?.toBuilder();
@@ -2495,6 +3508,7 @@ class GPokemonDetailData_pokemon_speciesBuilder
             generation_id: generation_id,
             evolution_chain_id: evolution_chain_id,
             evolves_from_species_id: evolves_from_species_id,
+            names: names.build(),
             eggGroups: eggGroups.build(),
             variants: variants.build(),
             evolutionChain: _evolutionChain?.build(),
@@ -2502,6 +3516,8 @@ class GPokemonDetailData_pokemon_speciesBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'names';
+        names.build();
         _$failedField = 'eggGroups';
         eggGroups.build();
         _$failedField = 'variants';
@@ -2514,6 +3530,258 @@ class GPokemonDetailData_pokemon_speciesBuilder
       }
       rethrow;
     }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_names
+    extends GPokemonDetailData_pokemon_species_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_species_names_language? language;
+
+  factory _$GPokemonDetailData_pokemon_species_names(
+          [void Function(GPokemonDetailData_pokemon_species_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_namesBuilder()..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_names rebuild(
+          void Function(GPokemonDetailData_pokemon_species_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_namesBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_species_namesBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_species_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_species_names,
+            GPokemonDetailData_pokemon_species_namesBuilder> {
+  _$GPokemonDetailData_pokemon_species_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_names_languageBuilder? _language;
+  GPokemonDetailData_pokemon_species_names_languageBuilder get language =>
+      _$this._language ??=
+          GPokemonDetailData_pokemon_species_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_species_names_languageBuilder? language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_species_namesBuilder() {
+    GPokemonDetailData_pokemon_species_names._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_namesBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_species_names other) {
+    _$v = other as _$GPokemonDetailData_pokemon_species_names;
+  }
+
+  @override
+  void update(
+      void Function(GPokemonDetailData_pokemon_species_namesBuilder)? updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_names build() => _build();
+
+  _$GPokemonDetailData_pokemon_species_names _build() {
+    _$GPokemonDetailData_pokemon_species_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_species_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
+                r'GPokemonDetailData_pokemon_species_names', 'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'GPokemonDetailData_pokemon_species_names', 'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_species_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_names_language
+    extends GPokemonDetailData_pokemon_species_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_species_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_species_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_names_languageBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_species_names_languageBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_species_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_names_languageBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_species_names_language,
+            GPokemonDetailData_pokemon_species_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_species_names_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_names_languageBuilder() {
+    GPokemonDetailData_pokemon_species_names_language._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_names_languageBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_species_names_language other) {
+    _$v = other as _$GPokemonDetailData_pokemon_species_names_language;
+  }
+
+  @override
+  void update(
+      void Function(GPokemonDetailData_pokemon_species_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_names_language build() => _build();
+
+  _$GPokemonDetailData_pokemon_species_names_language _build() {
+    final _$result = _$v ??
+        _$GPokemonDetailData_pokemon_species_names_language._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_species_names_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(name,
+              r'GPokemonDetailData_pokemon_species_names_language', 'name'),
+        );
     replace(_$result);
     return _$result;
   }
@@ -2655,6 +3923,9 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup
   final int id;
   @override
   final String name;
+  @override
+  final BuiltList<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>
+      names;
 
   factory _$GPokemonDetailData_pokemon_species_eggGroups_egggroup(
           [void Function(
@@ -2665,7 +3936,10 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup
           ._build();
 
   _$GPokemonDetailData_pokemon_species_eggGroups_egggroup._(
-      {required this.G__typename, required this.id, required this.name})
+      {required this.G__typename,
+      required this.id,
+      required this.name,
+      required this.names})
       : super._();
   @override
   GPokemonDetailData_pokemon_species_eggGroups_egggroup rebuild(
@@ -2685,7 +3959,8 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup
     return other is GPokemonDetailData_pokemon_species_eggGroups_egggroup &&
         G__typename == other.G__typename &&
         id == other.id &&
-        name == other.name;
+        name == other.name &&
+        names == other.names;
   }
 
   @override
@@ -2694,6 +3969,7 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup
     _$hash = $jc(_$hash, G__typename.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -2704,7 +3980,8 @@ class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup
             r'GPokemonDetailData_pokemon_species_eggGroups_egggroup')
           ..add('G__typename', G__typename)
           ..add('id', id)
-          ..add('name', name))
+          ..add('name', name)
+          ..add('names', names))
         .toString();
   }
 }
@@ -2727,6 +4004,17 @@ class GPokemonDetailData_pokemon_species_eggGroups_egggroupBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  ListBuilder<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>?
+      _names;
+  ListBuilder<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>
+      get names => _$this._names ??= ListBuilder<
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>();
+  set names(
+          ListBuilder<
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names>?
+              names) =>
+      _$this._names = names;
+
   GPokemonDetailData_pokemon_species_eggGroups_egggroupBuilder() {
     GPokemonDetailData_pokemon_species_eggGroups_egggroup._initializeBuilder(
         this);
@@ -2738,6 +4026,7 @@ class GPokemonDetailData_pokemon_species_eggGroups_egggroupBuilder
       _G__typename = $v.G__typename;
       _id = $v.id;
       _name = $v.name;
+      _names = $v.names.toBuilder();
       _$v = null;
     }
     return this;
@@ -2760,16 +4049,321 @@ class GPokemonDetailData_pokemon_species_eggGroups_egggroupBuilder
   GPokemonDetailData_pokemon_species_eggGroups_egggroup build() => _build();
 
   _$GPokemonDetailData_pokemon_species_eggGroups_egggroup _build() {
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_species_eggGroups_egggroup._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GPokemonDetailData_pokemon_species_eggGroups_egggroup',
+                'G__typename'),
+            id: BuiltValueNullFieldError.checkNotNull(id,
+                r'GPokemonDetailData_pokemon_species_eggGroups_egggroup', 'id'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name,
+                r'GPokemonDetailData_pokemon_species_eggGroups_egggroup',
+                'name'),
+            names: names.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'names';
+        names.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_species_eggGroups_egggroup',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names
+    extends GPokemonDetailData_pokemon_species_eggGroups_egggroup_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language?
+      language;
+
+  factory _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_species_eggGroups_egggroup_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_species_eggGroups_egggroup_names,
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder> {
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder?
+      _language;
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+      get language => _$this._language ??=
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder() {
+    GPokemonDetailData_pokemon_species_eggGroups_egggroup_names
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_species_eggGroups_egggroup_names other) {
+    _$v =
+        other as _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_species_eggGroups_egggroup_namesBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names build() =>
+      _build();
+
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names _build() {
+    _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names',
+                'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name,
+                r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names',
+                'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+    extends GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+    implements
+        Builder<
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language,
+            GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder() {
+    GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+          other) {
+    _$v = other
+        as _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+      build() => _build();
+
+  _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+      _build() {
     final _$result = _$v ??
-        _$GPokemonDetailData_pokemon_species_eggGroups_egggroup._(
+        _$GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language
+            ._(
           G__typename: BuiltValueNullFieldError.checkNotNull(
               G__typename,
-              r'GPokemonDetailData_pokemon_species_eggGroups_egggroup',
+              r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language',
               'G__typename'),
-          id: BuiltValueNullFieldError.checkNotNull(id,
-              r'GPokemonDetailData_pokemon_species_eggGroups_egggroup', 'id'),
-          name: BuiltValueNullFieldError.checkNotNull(name,
-              r'GPokemonDetailData_pokemon_species_eggGroups_egggroup', 'name'),
+          name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'GPokemonDetailData_pokemon_species_eggGroups_egggroup_names_language',
+              'name'),
         );
     replace(_$result);
     return _$result;
@@ -3060,6 +4654,9 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_species
   final int? evolves_from_species_id;
   @override
   final BuiltList<
+      GPokemonDetailData_pokemon_species_evolutionChain_species_names> names;
+  @override
+  final BuiltList<
           GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions>
       evolutions;
 
@@ -3076,6 +4673,7 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_species
       required this.id,
       required this.name,
       this.evolves_from_species_id,
+      required this.names,
       required this.evolutions})
       : super._();
   @override
@@ -3099,6 +4697,7 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_species
         id == other.id &&
         name == other.name &&
         evolves_from_species_id == other.evolves_from_species_id &&
+        names == other.names &&
         evolutions == other.evolutions;
   }
 
@@ -3109,6 +4708,7 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_species
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, evolves_from_species_id.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
     _$hash = $jc(_$hash, evolutions.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -3122,6 +4722,7 @@ class _$GPokemonDetailData_pokemon_species_evolutionChain_species
           ..add('id', id)
           ..add('name', name)
           ..add('evolves_from_species_id', evolves_from_species_id)
+          ..add('names', names)
           ..add('evolutions', evolutions))
         .toString();
   }
@@ -3150,6 +4751,17 @@ class GPokemonDetailData_pokemon_species_evolutionChain_speciesBuilder
   set evolves_from_species_id(int? evolves_from_species_id) =>
       _$this._evolves_from_species_id = evolves_from_species_id;
 
+  ListBuilder<GPokemonDetailData_pokemon_species_evolutionChain_species_names>?
+      _names;
+  ListBuilder<GPokemonDetailData_pokemon_species_evolutionChain_species_names>
+      get names => _$this._names ??= ListBuilder<
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names>();
+  set names(
+          ListBuilder<
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_names>?
+              names) =>
+      _$this._names = names;
+
   ListBuilder<
           GPokemonDetailData_pokemon_species_evolutionChain_species_evolutions>?
       _evolutions;
@@ -3175,6 +4787,7 @@ class GPokemonDetailData_pokemon_species_evolutionChain_speciesBuilder
       _id = $v.id;
       _name = $v.name;
       _evolves_from_species_id = $v.evolves_from_species_id;
+      _names = $v.names.toBuilder();
       _evolutions = $v.evolutions.toBuilder();
       _$v = null;
     }
@@ -3216,11 +4829,14 @@ class GPokemonDetailData_pokemon_species_evolutionChain_speciesBuilder
                 r'GPokemonDetailData_pokemon_species_evolutionChain_species',
                 'name'),
             evolves_from_species_id: evolves_from_species_id,
+            names: names.build(),
             evolutions: evolutions.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'names';
+        names.build();
         _$failedField = 'evolutions';
         evolutions.build();
       } catch (e) {
@@ -3231,6 +4847,294 @@ class GPokemonDetailData_pokemon_species_evolutionChain_speciesBuilder
       }
       rethrow;
     }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_evolutionChain_species_names
+    extends GPokemonDetailData_pokemon_species_evolutionChain_species_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_species_evolutionChain_species_names_language?
+      language;
+
+  factory _$GPokemonDetailData_pokemon_species_evolutionChain_species_names(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_species_evolutionChain_species_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_evolutionChain_species_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_species_evolutionChain_species_names,
+            GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder> {
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder?
+      _language;
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+      get language => _$this._language ??=
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder() {
+    GPokemonDetailData_pokemon_species_evolutionChain_species_names
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_species_evolutionChain_species_names other) {
+    _$v = other
+        as _$GPokemonDetailData_pokemon_species_evolutionChain_species_names;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_species_evolutionChain_species_namesBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names build() =>
+      _build();
+
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names _build() {
+    _$GPokemonDetailData_pokemon_species_evolutionChain_species_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_species_evolutionChain_species_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GPokemonDetailData_pokemon_species_evolutionChain_species_names',
+                'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name,
+                r'GPokemonDetailData_pokemon_species_evolutionChain_species_names',
+                'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_species_evolutionChain_species_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+    extends GPokemonDetailData_pokemon_species_evolutionChain_species_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_species_evolutionChain_species_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_species_evolutionChain_species_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+    implements
+        Builder<
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_language,
+            GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language?
+      _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder() {
+    GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+          other) {
+    _$v = other
+        as _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_species_evolutionChain_species_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+      build() => _build();
+
+  _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+      _build() {
+    final _$result = _$v ??
+        _$GPokemonDetailData_pokemon_species_evolutionChain_species_names_language
+            ._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_species_evolutionChain_species_names_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'GPokemonDetailData_pokemon_species_evolutionChain_species_names_language',
+              'name'),
+        );
     replace(_$result);
     return _$result;
   }
@@ -3682,6 +5586,8 @@ class _$GPokemonDetailData_pokemon_types_type
   final int id;
   @override
   final String name;
+  @override
+  final BuiltList<GPokemonDetailData_pokemon_types_type_names> names;
 
   factory _$GPokemonDetailData_pokemon_types_type(
           [void Function(GPokemonDetailData_pokemon_types_typeBuilder)?
@@ -3690,7 +5596,10 @@ class _$GPokemonDetailData_pokemon_types_type
           ._build();
 
   _$GPokemonDetailData_pokemon_types_type._(
-      {required this.G__typename, required this.id, required this.name})
+      {required this.G__typename,
+      required this.id,
+      required this.name,
+      required this.names})
       : super._();
   @override
   GPokemonDetailData_pokemon_types_type rebuild(
@@ -3708,7 +5617,8 @@ class _$GPokemonDetailData_pokemon_types_type
     return other is GPokemonDetailData_pokemon_types_type &&
         G__typename == other.G__typename &&
         id == other.id &&
-        name == other.name;
+        name == other.name &&
+        names == other.names;
   }
 
   @override
@@ -3717,6 +5627,7 @@ class _$GPokemonDetailData_pokemon_types_type
     _$hash = $jc(_$hash, G__typename.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -3727,7 +5638,8 @@ class _$GPokemonDetailData_pokemon_types_type
             r'GPokemonDetailData_pokemon_types_type')
           ..add('G__typename', G__typename)
           ..add('id', id)
-          ..add('name', name))
+          ..add('name', name)
+          ..add('names', names))
         .toString();
   }
 }
@@ -3750,6 +5662,13 @@ class GPokemonDetailData_pokemon_types_typeBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  ListBuilder<GPokemonDetailData_pokemon_types_type_names>? _names;
+  ListBuilder<GPokemonDetailData_pokemon_types_type_names> get names =>
+      _$this._names ??=
+          ListBuilder<GPokemonDetailData_pokemon_types_type_names>();
+  set names(ListBuilder<GPokemonDetailData_pokemon_types_type_names>? names) =>
+      _$this._names = names;
+
   GPokemonDetailData_pokemon_types_typeBuilder() {
     GPokemonDetailData_pokemon_types_type._initializeBuilder(this);
   }
@@ -3760,6 +5679,7 @@ class GPokemonDetailData_pokemon_types_typeBuilder
       _G__typename = $v.G__typename;
       _id = $v.id;
       _name = $v.name;
+      _names = $v.names.toBuilder();
       _$v = null;
     }
     return this;
@@ -3780,14 +5700,287 @@ class GPokemonDetailData_pokemon_types_typeBuilder
   GPokemonDetailData_pokemon_types_type build() => _build();
 
   _$GPokemonDetailData_pokemon_types_type _build() {
+    _$GPokemonDetailData_pokemon_types_type _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_types_type._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
+                r'GPokemonDetailData_pokemon_types_type', 'G__typename'),
+            id: BuiltValueNullFieldError.checkNotNull(
+                id, r'GPokemonDetailData_pokemon_types_type', 'id'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'GPokemonDetailData_pokemon_types_type', 'name'),
+            names: names.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'names';
+        names.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_types_type',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_types_type_names
+    extends GPokemonDetailData_pokemon_types_type_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_types_type_names_language? language;
+
+  factory _$GPokemonDetailData_pokemon_types_type_names(
+          [void Function(GPokemonDetailData_pokemon_types_type_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_types_type_namesBuilder()..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_types_type_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_types_type_names rebuild(
+          void Function(GPokemonDetailData_pokemon_types_type_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_types_type_namesBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_types_type_namesBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_types_type_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_types_type_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_types_type_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_types_type_names,
+            GPokemonDetailData_pokemon_types_type_namesBuilder> {
+  _$GPokemonDetailData_pokemon_types_type_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_types_type_names_languageBuilder? _language;
+  GPokemonDetailData_pokemon_types_type_names_languageBuilder get language =>
+      _$this._language ??=
+          GPokemonDetailData_pokemon_types_type_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_types_type_names_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_types_type_namesBuilder() {
+    GPokemonDetailData_pokemon_types_type_names._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_types_type_namesBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_types_type_names other) {
+    _$v = other as _$GPokemonDetailData_pokemon_types_type_names;
+  }
+
+  @override
+  void update(
+      void Function(GPokemonDetailData_pokemon_types_type_namesBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_types_type_names build() => _build();
+
+  _$GPokemonDetailData_pokemon_types_type_names _build() {
+    _$GPokemonDetailData_pokemon_types_type_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_types_type_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
+                r'GPokemonDetailData_pokemon_types_type_names', 'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'GPokemonDetailData_pokemon_types_type_names', 'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_types_type_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_types_type_names_language
+    extends GPokemonDetailData_pokemon_types_type_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_types_type_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_types_type_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_types_type_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_types_type_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_types_type_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_types_type_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_types_type_names_languageBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_types_type_names_languageBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_types_type_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_types_type_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_types_type_names_languageBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_types_type_names_language,
+            GPokemonDetailData_pokemon_types_type_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_types_type_names_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_types_type_names_languageBuilder() {
+    GPokemonDetailData_pokemon_types_type_names_language._initializeBuilder(
+        this);
+  }
+
+  GPokemonDetailData_pokemon_types_type_names_languageBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_types_type_names_language other) {
+    _$v = other as _$GPokemonDetailData_pokemon_types_type_names_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_types_type_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_types_type_names_language build() => _build();
+
+  _$GPokemonDetailData_pokemon_types_type_names_language _build() {
     final _$result = _$v ??
-        _$GPokemonDetailData_pokemon_types_type._(
-          G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
-              r'GPokemonDetailData_pokemon_types_type', 'G__typename'),
-          id: BuiltValueNullFieldError.checkNotNull(
-              id, r'GPokemonDetailData_pokemon_types_type', 'id'),
-          name: BuiltValueNullFieldError.checkNotNull(
-              name, r'GPokemonDetailData_pokemon_types_type', 'name'),
+        _$GPokemonDetailData_pokemon_types_type_names_language._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_types_type_names_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(name,
+              r'GPokemonDetailData_pokemon_types_type_names_language', 'name'),
         );
     replace(_$result);
     return _$result;
@@ -4364,6 +6557,11 @@ class _$GPokemonDetailData_pokemon_abilities_ability
   @override
   final String name;
   @override
+  final BuiltList<GPokemonDetailData_pokemon_abilities_ability_names> names;
+  @override
+  final BuiltList<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+      flavorTexts;
+  @override
   final BuiltList<GPokemonDetailData_pokemon_abilities_ability_effects> effects;
 
   factory _$GPokemonDetailData_pokemon_abilities_ability(
@@ -4376,6 +6574,8 @@ class _$GPokemonDetailData_pokemon_abilities_ability
       {required this.G__typename,
       required this.id,
       required this.name,
+      required this.names,
+      required this.flavorTexts,
       required this.effects})
       : super._();
   @override
@@ -4395,6 +6595,8 @@ class _$GPokemonDetailData_pokemon_abilities_ability
         G__typename == other.G__typename &&
         id == other.id &&
         name == other.name &&
+        names == other.names &&
+        flavorTexts == other.flavorTexts &&
         effects == other.effects;
   }
 
@@ -4404,6 +6606,8 @@ class _$GPokemonDetailData_pokemon_abilities_ability
     _$hash = $jc(_$hash, G__typename.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
+    _$hash = $jc(_$hash, flavorTexts.hashCode);
     _$hash = $jc(_$hash, effects.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -4416,6 +6620,8 @@ class _$GPokemonDetailData_pokemon_abilities_ability
           ..add('G__typename', G__typename)
           ..add('id', id)
           ..add('name', name)
+          ..add('names', names)
+          ..add('flavorTexts', flavorTexts)
           ..add('effects', effects))
         .toString();
   }
@@ -4439,6 +6645,25 @@ class GPokemonDetailData_pokemon_abilities_abilityBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  ListBuilder<GPokemonDetailData_pokemon_abilities_ability_names>? _names;
+  ListBuilder<GPokemonDetailData_pokemon_abilities_ability_names> get names =>
+      _$this._names ??=
+          ListBuilder<GPokemonDetailData_pokemon_abilities_ability_names>();
+  set names(
+          ListBuilder<GPokemonDetailData_pokemon_abilities_ability_names>?
+              names) =>
+      _$this._names = names;
+
+  ListBuilder<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>?
+      _flavorTexts;
+  ListBuilder<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>
+      get flavorTexts => _$this._flavorTexts ??= ListBuilder<
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts>();
+  set flavorTexts(
+          ListBuilder<GPokemonDetailData_pokemon_abilities_ability_flavorTexts>?
+              flavorTexts) =>
+      _$this._flavorTexts = flavorTexts;
+
   ListBuilder<GPokemonDetailData_pokemon_abilities_ability_effects>? _effects;
   ListBuilder<GPokemonDetailData_pokemon_abilities_ability_effects>
       get effects => _$this._effects ??=
@@ -4458,6 +6683,8 @@ class GPokemonDetailData_pokemon_abilities_abilityBuilder
       _G__typename = $v.G__typename;
       _id = $v.id;
       _name = $v.name;
+      _names = $v.names.toBuilder();
+      _flavorTexts = $v.flavorTexts.toBuilder();
       _effects = $v.effects.toBuilder();
       _$v = null;
     }
@@ -4490,11 +6717,17 @@ class GPokemonDetailData_pokemon_abilities_abilityBuilder
                 id, r'GPokemonDetailData_pokemon_abilities_ability', 'id'),
             name: BuiltValueNullFieldError.checkNotNull(
                 name, r'GPokemonDetailData_pokemon_abilities_ability', 'name'),
+            names: names.build(),
+            flavorTexts: flavorTexts.build(),
             effects: effects.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'names';
+        names.build();
+        _$failedField = 'flavorTexts';
+        flavorTexts.build();
         _$failedField = 'effects';
         effects.build();
       } catch (e) {
@@ -4505,6 +6738,555 @@ class GPokemonDetailData_pokemon_abilities_abilityBuilder
       }
       rethrow;
     }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_names
+    extends GPokemonDetailData_pokemon_abilities_ability_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_abilities_ability_names_language? language;
+
+  factory _$GPokemonDetailData_pokemon_abilities_ability_names(
+          [void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_abilities_ability_namesBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_namesBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_abilities_ability_namesBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_abilities_ability_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_abilities_ability_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_abilities_ability_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_abilities_ability_names,
+            GPokemonDetailData_pokemon_abilities_ability_namesBuilder> {
+  _$GPokemonDetailData_pokemon_abilities_ability_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder? _language;
+  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+      get language => _$this._language ??=
+          GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_abilities_ability_namesBuilder() {
+    GPokemonDetailData_pokemon_abilities_ability_names._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_abilities_ability_namesBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_abilities_ability_names other) {
+    _$v = other as _$GPokemonDetailData_pokemon_abilities_ability_names;
+  }
+
+  @override
+  void update(
+      void Function(GPokemonDetailData_pokemon_abilities_ability_namesBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names build() => _build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_names _build() {
+    _$GPokemonDetailData_pokemon_abilities_ability_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_abilities_ability_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GPokemonDetailData_pokemon_abilities_ability_names',
+                'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(name,
+                r'GPokemonDetailData_pokemon_abilities_ability_names', 'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_abilities_ability_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_names_language
+    extends GPokemonDetailData_pokemon_abilities_ability_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_abilities_ability_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_abilities_ability_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_abilities_ability_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_abilities_ability_names_language,
+            GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_abilities_ability_names_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder() {
+    GPokemonDetailData_pokemon_abilities_ability_names_language
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_abilities_ability_names_language other) {
+    _$v =
+        other as _$GPokemonDetailData_pokemon_abilities_ability_names_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_abilities_ability_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_names_language build() =>
+      _build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_names_language _build() {
+    final _$result = _$v ??
+        _$GPokemonDetailData_pokemon_abilities_ability_names_language._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_abilities_ability_names_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'GPokemonDetailData_pokemon_abilities_ability_names_language',
+              'name'),
+        );
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts
+    extends GPokemonDetailData_pokemon_abilities_ability_flavorTexts {
+  @override
+  final String G__typename;
+  @override
+  final String flavor_text;
+  @override
+  final GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language?
+      language;
+
+  factory _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts(
+          [void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts._(
+      {required this.G__typename, required this.flavor_text, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_abilities_ability_flavorTexts &&
+        G__typename == other.G__typename &&
+        flavor_text == other.flavor_text &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, flavor_text.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts')
+          ..add('G__typename', G__typename)
+          ..add('flavor_text', flavor_text)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_abilities_ability_flavorTexts,
+            GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder> {
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _flavor_text;
+  String? get flavor_text => _$this._flavor_text;
+  set flavor_text(String? flavor_text) => _$this._flavor_text = flavor_text;
+
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder?
+      _language;
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+      get language => _$this._language ??=
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder() {
+    GPokemonDetailData_pokemon_abilities_ability_flavorTexts._initializeBuilder(
+        this);
+  }
+
+  GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _flavor_text = $v.flavor_text;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_abilities_ability_flavorTexts other) {
+    _$v = other as _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_abilities_ability_flavorTextsBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts build() => _build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts _build() {
+    _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(
+                G__typename,
+                r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts',
+                'G__typename'),
+            flavor_text: BuiltValueNullFieldError.checkNotNull(
+                flavor_text,
+                r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts',
+                'flavor_text'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+    extends GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+      toBuilder() =>
+          GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder()
+            ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other
+            is GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+    implements
+        Builder<
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language,
+            GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder> {
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder() {
+    GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language
+        ._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder
+      get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(
+      GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language other) {
+    _$v = other
+        as _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_abilities_ability_flavorTexts_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language build() =>
+      _build();
+
+  _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language _build() {
+    final _$result = _$v ??
+        _$GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(
+              name,
+              r'GPokemonDetailData_pokemon_abilities_ability_flavorTexts_language',
+              'name'),
+        );
     replace(_$result);
     return _$result;
   }
@@ -4818,6 +7600,8 @@ class _$GPokemonDetailData_pokemon_moves_move
   final int id;
   @override
   final String name;
+  @override
+  final BuiltList<GPokemonDetailData_pokemon_moves_move_names> names;
 
   factory _$GPokemonDetailData_pokemon_moves_move(
           [void Function(GPokemonDetailData_pokemon_moves_moveBuilder)?
@@ -4826,7 +7610,10 @@ class _$GPokemonDetailData_pokemon_moves_move
           ._build();
 
   _$GPokemonDetailData_pokemon_moves_move._(
-      {required this.G__typename, required this.id, required this.name})
+      {required this.G__typename,
+      required this.id,
+      required this.name,
+      required this.names})
       : super._();
   @override
   GPokemonDetailData_pokemon_moves_move rebuild(
@@ -4844,7 +7631,8 @@ class _$GPokemonDetailData_pokemon_moves_move
     return other is GPokemonDetailData_pokemon_moves_move &&
         G__typename == other.G__typename &&
         id == other.id &&
-        name == other.name;
+        name == other.name &&
+        names == other.names;
   }
 
   @override
@@ -4853,6 +7641,7 @@ class _$GPokemonDetailData_pokemon_moves_move
     _$hash = $jc(_$hash, G__typename.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, names.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -4863,7 +7652,8 @@ class _$GPokemonDetailData_pokemon_moves_move
             r'GPokemonDetailData_pokemon_moves_move')
           ..add('G__typename', G__typename)
           ..add('id', id)
-          ..add('name', name))
+          ..add('name', name)
+          ..add('names', names))
         .toString();
   }
 }
@@ -4886,6 +7676,13 @@ class GPokemonDetailData_pokemon_moves_moveBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
+  ListBuilder<GPokemonDetailData_pokemon_moves_move_names>? _names;
+  ListBuilder<GPokemonDetailData_pokemon_moves_move_names> get names =>
+      _$this._names ??=
+          ListBuilder<GPokemonDetailData_pokemon_moves_move_names>();
+  set names(ListBuilder<GPokemonDetailData_pokemon_moves_move_names>? names) =>
+      _$this._names = names;
+
   GPokemonDetailData_pokemon_moves_moveBuilder() {
     GPokemonDetailData_pokemon_moves_move._initializeBuilder(this);
   }
@@ -4896,6 +7693,7 @@ class GPokemonDetailData_pokemon_moves_moveBuilder
       _G__typename = $v.G__typename;
       _id = $v.id;
       _name = $v.name;
+      _names = $v.names.toBuilder();
       _$v = null;
     }
     return this;
@@ -4916,14 +7714,287 @@ class GPokemonDetailData_pokemon_moves_moveBuilder
   GPokemonDetailData_pokemon_moves_move build() => _build();
 
   _$GPokemonDetailData_pokemon_moves_move _build() {
+    _$GPokemonDetailData_pokemon_moves_move _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_moves_move._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
+                r'GPokemonDetailData_pokemon_moves_move', 'G__typename'),
+            id: BuiltValueNullFieldError.checkNotNull(
+                id, r'GPokemonDetailData_pokemon_moves_move', 'id'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'GPokemonDetailData_pokemon_moves_move', 'name'),
+            names: names.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'names';
+        names.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_moves_move',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_moves_move_names
+    extends GPokemonDetailData_pokemon_moves_move_names {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+  @override
+  final GPokemonDetailData_pokemon_moves_move_names_language? language;
+
+  factory _$GPokemonDetailData_pokemon_moves_move_names(
+          [void Function(GPokemonDetailData_pokemon_moves_move_namesBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_moves_move_namesBuilder()..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_moves_move_names._(
+      {required this.G__typename, required this.name, this.language})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_moves_move_names rebuild(
+          void Function(GPokemonDetailData_pokemon_moves_move_namesBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_namesBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_moves_move_namesBuilder()..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_moves_move_names &&
+        G__typename == other.G__typename &&
+        name == other.name &&
+        language == other.language;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, language.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_moves_move_names')
+          ..add('G__typename', G__typename)
+          ..add('name', name)
+          ..add('language', language))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_moves_move_namesBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_moves_move_names,
+            GPokemonDetailData_pokemon_moves_move_namesBuilder> {
+  _$GPokemonDetailData_pokemon_moves_move_names? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_moves_move_names_languageBuilder? _language;
+  GPokemonDetailData_pokemon_moves_move_names_languageBuilder get language =>
+      _$this._language ??=
+          GPokemonDetailData_pokemon_moves_move_names_languageBuilder();
+  set language(
+          GPokemonDetailData_pokemon_moves_move_names_languageBuilder?
+              language) =>
+      _$this._language = language;
+
+  GPokemonDetailData_pokemon_moves_move_namesBuilder() {
+    GPokemonDetailData_pokemon_moves_move_names._initializeBuilder(this);
+  }
+
+  GPokemonDetailData_pokemon_moves_move_namesBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _language = $v.language?.toBuilder();
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_moves_move_names other) {
+    _$v = other as _$GPokemonDetailData_pokemon_moves_move_names;
+  }
+
+  @override
+  void update(
+      void Function(GPokemonDetailData_pokemon_moves_move_namesBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_names build() => _build();
+
+  _$GPokemonDetailData_pokemon_moves_move_names _build() {
+    _$GPokemonDetailData_pokemon_moves_move_names _$result;
+    try {
+      _$result = _$v ??
+          _$GPokemonDetailData_pokemon_moves_move_names._(
+            G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
+                r'GPokemonDetailData_pokemon_moves_move_names', 'G__typename'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'GPokemonDetailData_pokemon_moves_move_names', 'name'),
+            language: _language?.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'language';
+        _language?.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'GPokemonDetailData_pokemon_moves_move_names',
+            _$failedField,
+            e.toString());
+      }
+      rethrow;
+    }
+    replace(_$result);
+    return _$result;
+  }
+}
+
+class _$GPokemonDetailData_pokemon_moves_move_names_language
+    extends GPokemonDetailData_pokemon_moves_move_names_language {
+  @override
+  final String G__typename;
+  @override
+  final String name;
+
+  factory _$GPokemonDetailData_pokemon_moves_move_names_language(
+          [void Function(
+                  GPokemonDetailData_pokemon_moves_move_names_languageBuilder)?
+              updates]) =>
+      (GPokemonDetailData_pokemon_moves_move_names_languageBuilder()
+            ..update(updates))
+          ._build();
+
+  _$GPokemonDetailData_pokemon_moves_move_names_language._(
+      {required this.G__typename, required this.name})
+      : super._();
+  @override
+  GPokemonDetailData_pokemon_moves_move_names_language rebuild(
+          void Function(
+                  GPokemonDetailData_pokemon_moves_move_names_languageBuilder)
+              updates) =>
+      (toBuilder()..update(updates)).build();
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_names_languageBuilder toBuilder() =>
+      GPokemonDetailData_pokemon_moves_move_names_languageBuilder()
+        ..replace(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(other, this)) return true;
+    return other is GPokemonDetailData_pokemon_moves_move_names_language &&
+        G__typename == other.G__typename &&
+        name == other.name;
+  }
+
+  @override
+  int get hashCode {
+    var _$hash = 0;
+    _$hash = $jc(_$hash, G__typename.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jf(_$hash);
+    return _$hash;
+  }
+
+  @override
+  String toString() {
+    return (newBuiltValueToStringHelper(
+            r'GPokemonDetailData_pokemon_moves_move_names_language')
+          ..add('G__typename', G__typename)
+          ..add('name', name))
+        .toString();
+  }
+}
+
+class GPokemonDetailData_pokemon_moves_move_names_languageBuilder
+    implements
+        Builder<GPokemonDetailData_pokemon_moves_move_names_language,
+            GPokemonDetailData_pokemon_moves_move_names_languageBuilder> {
+  _$GPokemonDetailData_pokemon_moves_move_names_language? _$v;
+
+  String? _G__typename;
+  String? get G__typename => _$this._G__typename;
+  set G__typename(String? G__typename) => _$this._G__typename = G__typename;
+
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
+  GPokemonDetailData_pokemon_moves_move_names_languageBuilder() {
+    GPokemonDetailData_pokemon_moves_move_names_language._initializeBuilder(
+        this);
+  }
+
+  GPokemonDetailData_pokemon_moves_move_names_languageBuilder get _$this {
+    final $v = _$v;
+    if ($v != null) {
+      _G__typename = $v.G__typename;
+      _name = $v.name;
+      _$v = null;
+    }
+    return this;
+  }
+
+  @override
+  void replace(GPokemonDetailData_pokemon_moves_move_names_language other) {
+    _$v = other as _$GPokemonDetailData_pokemon_moves_move_names_language;
+  }
+
+  @override
+  void update(
+      void Function(
+              GPokemonDetailData_pokemon_moves_move_names_languageBuilder)?
+          updates) {
+    if (updates != null) updates(this);
+  }
+
+  @override
+  GPokemonDetailData_pokemon_moves_move_names_language build() => _build();
+
+  _$GPokemonDetailData_pokemon_moves_move_names_language _build() {
     final _$result = _$v ??
-        _$GPokemonDetailData_pokemon_moves_move._(
-          G__typename: BuiltValueNullFieldError.checkNotNull(G__typename,
-              r'GPokemonDetailData_pokemon_moves_move', 'G__typename'),
-          id: BuiltValueNullFieldError.checkNotNull(
-              id, r'GPokemonDetailData_pokemon_moves_move', 'id'),
-          name: BuiltValueNullFieldError.checkNotNull(
-              name, r'GPokemonDetailData_pokemon_moves_move', 'name'),
+        _$GPokemonDetailData_pokemon_moves_move_names_language._(
+          G__typename: BuiltValueNullFieldError.checkNotNull(
+              G__typename,
+              r'GPokemonDetailData_pokemon_moves_move_names_language',
+              'G__typename'),
+          name: BuiltValueNullFieldError.checkNotNull(name,
+              r'GPokemonDetailData_pokemon_moves_move_names_language', 'name'),
         );
     replace(_$result);
     return _$result;

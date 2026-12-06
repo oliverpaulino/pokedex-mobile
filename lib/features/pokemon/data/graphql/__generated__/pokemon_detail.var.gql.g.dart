@@ -23,6 +23,8 @@ class _$GPokemonDetailVarsSerializer
     final result = <Object?>[
       'id',
       serializers.serialize(object.id, specifiedType: const FullType(int)),
+      'lang',
+      serializers.serialize(object.lang, specifiedType: const FullType(String)),
     ];
 
     return result;
@@ -44,6 +46,10 @@ class _$GPokemonDetailVarsSerializer
           result.id = serializers.deserialize(value,
               specifiedType: const FullType(int))! as int;
           break;
+        case 'lang':
+          result.lang = serializers.deserialize(value,
+              specifiedType: const FullType(String))! as String;
+          break;
       }
     }
 
@@ -54,12 +60,14 @@ class _$GPokemonDetailVarsSerializer
 class _$GPokemonDetailVars extends GPokemonDetailVars {
   @override
   final int id;
+  @override
+  final String lang;
 
   factory _$GPokemonDetailVars(
           [void Function(GPokemonDetailVarsBuilder)? updates]) =>
       (GPokemonDetailVarsBuilder()..update(updates))._build();
 
-  _$GPokemonDetailVars._({required this.id}) : super._();
+  _$GPokemonDetailVars._({required this.id, required this.lang}) : super._();
   @override
   GPokemonDetailVars rebuild(
           void Function(GPokemonDetailVarsBuilder) updates) =>
@@ -72,20 +80,23 @@ class _$GPokemonDetailVars extends GPokemonDetailVars {
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is GPokemonDetailVars && id == other.id;
+    return other is GPokemonDetailVars && id == other.id && lang == other.lang;
   }
 
   @override
   int get hashCode {
     var _$hash = 0;
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, lang.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'GPokemonDetailVars')..add('id', id))
+    return (newBuiltValueToStringHelper(r'GPokemonDetailVars')
+          ..add('id', id)
+          ..add('lang', lang))
         .toString();
   }
 }
@@ -98,12 +109,17 @@ class GPokemonDetailVarsBuilder
   int? get id => _$this._id;
   set id(int? id) => _$this._id = id;
 
+  String? _lang;
+  String? get lang => _$this._lang;
+  set lang(String? lang) => _$this._lang = lang;
+
   GPokemonDetailVarsBuilder();
 
   GPokemonDetailVarsBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _id = $v.id;
+      _lang = $v.lang;
       _$v = null;
     }
     return this;
@@ -127,6 +143,8 @@ class GPokemonDetailVarsBuilder
         _$GPokemonDetailVars._(
           id: BuiltValueNullFieldError.checkNotNull(
               id, r'GPokemonDetailVars', 'id'),
+          lang: BuiltValueNullFieldError.checkNotNull(
+              lang, r'GPokemonDetailVars', 'lang'),
         );
     replace(_$result);
     return _$result;

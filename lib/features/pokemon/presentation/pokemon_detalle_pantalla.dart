@@ -51,6 +51,8 @@ class _PokemonDetallePantallaState
     // Evitar solicitudes duplicadas desde esta pantalla.
     if (!mounted || _actualizando) return;
 
+    final lang = Localizations.localeOf(context).languageCode;
+
     setState(() {
       _actualizando = true;
       _errorActualizacion = null;
@@ -60,7 +62,7 @@ class _PokemonDetallePantallaState
       // Consultar GraphQL y guardar los datos en SQLite.
       await ref
           .read(pokemonDetailRepositoryProvider)
-          .refreshDetail(widget.pokemonId);
+          .refreshDetail(widget.pokemonId, lang: lang);
     } on AppFailure catch (error) {
       if (!mounted) return;
 
@@ -71,7 +73,10 @@ class _PokemonDetallePantallaState
       if (!mounted) return;
 
       setState(() {
-        _errorActualizacion = 'No se pudo actualizar el Pokémon';
+        _errorActualizacion = context.tr(
+          'No se pudo actualizar el Pokémon',
+          'Could not update Pokémon',
+        );
       });
     } finally {
       // Finalizar la actualización, incluso si ocurrió un error.
@@ -105,9 +110,9 @@ class _PokemonDetallePantallaState
   }
 
   Widget _mostrarImagen(
-    String? imageUrl,
-    String? spriteUrl,
-  ) {
+      String? imageUrl,
+      String? spriteUrl,
+      ) {
     if (imageUrl == null || imageUrl.isEmpty) {
       return _mostrarSprite(spriteUrl);
     }
@@ -125,18 +130,20 @@ class _PokemonDetallePantallaState
   }
 
   Widget _mostrarIdentidad(
-    String nombre,
-    int numero,
-    List<PokemonType> tipos, {
-    String? imageUrl,
-    String? spriteUrl,
-    PokemonDetail? ficha,
-    PokemonDetailStats? stats,
-    List<PokemonAbility> abilities = const [],
-    List<PokemonEvolution>? evolutions,
-    List<PokemonMove> moves = const [],
-    Map<String, double> multiplicadores = const {},
-  }) {
+      String nombre,
+      int numero,
+      List<PokemonType> tipos, {
+        String? imageUrl,
+        String? spriteUrl,
+        PokemonDetail? ficha,
+        PokemonDetailStats? stats,
+        List<PokemonAbility> abilities = const [],
+        List<PokemonEvolution>? evolutions,
+        List<PokemonMove> moves = const [],
+        Map<String, double> multiplicadores = const {},
+      }) {
+    final sinDatosLabel = context.tr('Sin datos', 'No data');
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -146,7 +153,7 @@ class _PokemonDetallePantallaState
           Text(_errorActualizacion!),
           TextButton(
             onPressed: _actualizarDetalle,
-            child: const Text('Reintentar'),
+            child: Text(context.tr('Reintentar', 'Retry')),
           ),
         ],
 
@@ -174,56 +181,93 @@ class _PokemonDetallePantallaState
           }).toList(),
         ),
 
+        // Datos físicos.
         if (ficha != null) ...[
           const SizedBox(height: 16),
           Text(
-            'Datos físicos',
+            context.tr('Datos físicos', 'Physical Data'),
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          Text(ficha.heightDecimeters > 0
-              ? 'Altura: ${(ficha.heightDecimeters / 10).toStringAsFixed(1)} m'
-              : 'Altura: Sin datos'),
-          Text(ficha.weightHectograms > 0
-              ? 'Peso: ${(ficha.weightHectograms / 10).toStringAsFixed(1)} kg'
-              : 'Peso: Sin datos'),
-          Text(ficha.species.eggGroups.isEmpty
-              ? 'Grupos huevo: Sin datos'
-              : 'Grupos huevo: ${ficha.species.eggGroups.join(', ')}'),
+          Text(
+            ficha.heightDecimeters > 0
+                ? '${context.tr('Altura:', 'Height:')} ${(ficha.heightDecimeters / 10).toStringAsFixed(1)} m'
+                : '${context.tr('Altura:', 'Height:')} $sinDatosLabel',
+          ),
+          Text(
+            ficha.weightHectograms > 0
+                ? '${context.tr('Peso:', 'Weight:')} ${(ficha.weightHectograms / 10).toStringAsFixed(1)} kg'
+                : '${context.tr('Peso:', 'Weight:')} $sinDatosLabel',
+          ),
+          Text(
+            ficha.species.eggGroups.isEmpty
+                ? '${context.tr('Grupos huevo:', 'Egg Groups:')} $sinDatosLabel'
+                : '${context.tr('Grupos huevo:', 'Egg Groups:')} ${ficha.species.eggGroups.join(', ')}',
+          ),
         ],
 
-// Estadísticas base.
+        // Estadísticas base.
         const SizedBox(height: 24),
 
         if (stats != null)
           PokemonStatsWidget(stats: stats)
         else if (_actualizando)
-          const Text('Cargando estadísticas...')
+          Text(
+            context.tr(
+              'Cargando estadísticas...',
+              'Loading stats...',
+            ),
+          )
         else
-          const Text('Estadísticas no disponibles'),
+          Text(
+            context.tr(
+              'Estadísticas base',
+              'Base Stats',
+            ),
+          ),
 
-// Habilidades.
+        // Habilidades.
         const SizedBox(height: 24),
 
         if (abilities.isEmpty && _actualizando)
-          const Text('Cargando habilidades...')
+          Text(
+            context.tr(
+              'Cargando habilidades...',
+              'Loading abilities...',
+            ),
+          )
         else
           PokemonAbilitiesWidget(abilities: abilities),
 
-// Evoluciones.
+        // Evoluciones.
         const SizedBox(height: 24),
 
         if (evolutions != null)
           PokemonEvolutionsWidget(evolutions: evolutions)
         else if (_actualizando)
-          const Text('Cargando evoluciones...')
+          Text(
+            context.tr(
+              'Cargando evoluciones...',
+              'Loading evolutions...',
+            ),
+          )
         else
-          const Text('Evoluciones no disponibles'),
+          Text(
+            context.tr(
+              'Evoluciones no disponibles',
+              'Evolutions unavailable',
+            ),
+          ),
 
-// Movimientos.
+        // Movimientos.
         const SizedBox(height: 24),
 
         if (moves.isEmpty && _actualizando)
-          const Text('Cargando movimientos...')
+          Text(
+            context.tr(
+              'Cargando movimientos...',
+              'Loading moves...',
+            ),
+          )
         else
           PokemonMovesWidget(moves: moves),
 
@@ -231,7 +275,12 @@ class _PokemonDetallePantallaState
         const SizedBox(height: 24),
 
         if (multiplicadores.isEmpty && _actualizando)
-          const Text('Cargando debilidades y resistencias...')
+          Text(
+            context.tr(
+              'Cargando debilidades y resistencias...',
+              'Loading weaknesses and resistances...',
+            ),
+          )
         else
           PokemonMatchupsWidget(
             multiplicadores: multiplicadores,
@@ -303,7 +352,7 @@ class _PokemonDetallePantallaState
                 );
                 _actualizarDetalle();
               },
-              child: const Text('Reintentar'),
+              child: Text(context.tr('Reintentar', 'Retry')),
             ),
           );
         },
@@ -348,14 +397,18 @@ class _PokemonDetallePantallaState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Pokémon no disponible entre los datos descargados',
+                Text(
+                  context.tr(
+                    'Pokémon no disponible entre los datos descargados',
+                    'Pokémon not available among downloaded data',
+                  ),
                   textAlign: TextAlign.center,
                 ),
-                if (_errorActualizacion != null) Text(_errorActualizacion!),
+                if (_errorActualizacion != null)
+                  Text(_errorActualizacion!),
                 ElevatedButton(
                   onPressed: _actualizarDetalle,
-                  child: const Text('Reintentar'),
+                  child: Text(context.tr('Reintentar', 'Retry')),
                 ),
               ],
             ),

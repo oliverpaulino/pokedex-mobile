@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -42,7 +41,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   }) : syncStore = syncStore ?? DetailSyncStore(db);
 
   @override
-  Future<PokemonDetail> refreshDetail(int id) {
+  Future<PokemonDetail> refreshDetail(int id, {String lang = 'es'}) {
     final active = _activeRefreshes[id];
 
     if (active != null) {
@@ -51,7 +50,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
 
     late final Future<PokemonDetail> future;
 
-    future = _runRefresh(id).whenComplete(() {
+    future = _runRefresh(id, lang: lang).whenComplete(() {
       if (identical(_activeRefreshes[id], future)) {
         _activeRefreshes.remove(id);
       }
@@ -63,7 +62,10 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
   }
 
   @override
-  Future<PokemonDetail?> refreshDetailIfStale(int id) async {
+  Future<PokemonDetail?> refreshDetailIfStale(
+      int id, {
+        String lang = 'es',
+      }) async {
     if (id <= 0) {
       throw const ValidationFailure(
         'El id del Pokemon debe ser mayor que cero',
@@ -80,10 +82,10 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
       return null;
     }
 
-    return refreshDetail(id);
+    return refreshDetail(id, lang: lang);
   }
 
-  Future<PokemonDetail> _runRefresh(int id) async {
+  Future<PokemonDetail> _runRefresh(int id, {String lang = 'es'}) async {
     if (id <= 0) {
       throw const ValidationFailure(
         'El id del Pokemon debe ser mayor que cero',
@@ -100,7 +102,7 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
 
       // Notificar únicamente fallos provenientes de la consulta remota.
       try {
-        dto = await remote.fetchDetail(id: id);
+        dto = await remote.fetchDetail(id: id, lang: lang);
       } on AppFailure catch (failure) {
         if (failure is NetworkFailure ||
             failure is TimeoutFailure ||
@@ -229,8 +231,12 @@ class PokemonDetailLocalRepository implements PokemonDetailRepository {
         await db.into(db.evolutions).insertOnConflictUpdate(evolution);
       }
 
+      // Insertar solo si el tipo no existe, para no sobrescribir los nombres traducidos.
       for (final type in mapper.toEfficacyTypeTables(dto)) {
-        await db.into(db.types).insertOnConflictUpdate(type);
+        await db.into(db.types).insert(
+          type,
+          mode: InsertMode.insertOrIgnore,
+        );
       }
 
       for (final efficacy in mapper.toTypeEfficacyTables(dto)) {

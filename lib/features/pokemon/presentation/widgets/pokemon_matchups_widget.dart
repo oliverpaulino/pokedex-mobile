@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/localization/idioma.dart';
 
 class PokemonMatchupsWidget extends StatelessWidget {
   final Map<String, double> multiplicadores;
@@ -46,22 +47,30 @@ class PokemonMatchupsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Debilidades y resistencias',
-          style: TextStyle(
+        Text(
+          context.tr(
+            'Debilidades y resistencias',
+            'Weaknesses and resistances',
+          ),
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 12),
         if (multiplicadores.isEmpty)
-          const Text('Información no disponible')
+          Text(
+            context.tr(
+              'Información no disponible',
+              'Information not available',
+            ),
+          )
         else ...[
-          _grupo('Debilidad x4', 4),
-          _grupo('Debilidad x2', 2),
-          _grupo('Resistencia x0.5', 0.5),
-          _grupo('Resistencia x0.25', 0.25),
-          _grupo('Inmunidad x0', 0),
+          _grupo(context.tr('Debilidad x4', 'Weakness x4'), 4),
+          _grupo(context.tr('Debilidad x2', 'Weakness x2'), 2),
+          _grupo(context.tr('Resistencia x0.5', 'Resistance x0.5'), 0.5),
+          _grupo(context.tr('Resistencia x0.25', 'Resistance x0.25'), 0.25),
+          _grupo(context.tr('Inmunidad x0', 'Immunity x0'), 0),
         ],
       ],
     );

@@ -442,7 +442,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                     ...tiposPokemon.entries.map(
                           (tipo) => DropdownMenuItem<int?>(
                         value: tipo.key,
-                        child: Text(tipo.value),
+                        child: Text(nombreTipoPokemon(context, tipo.key)),
                       ),
                     ),
                   ],
