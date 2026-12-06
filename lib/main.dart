@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -7,6 +6,8 @@ import 'app/providers.dart';
 import 'core/localization/idioma.dart';
 import 'features/pokemon/presentation/catalogo_pantalla.dart';
 import 'features/trivia/presentation/trivia_pantalla.dart';
+import 'features/settings/presentation/settings_pantalla.dart';
+import 'features/settings/presentation/settings_provider.dart';
 
 void main() {
   runApp(
@@ -23,7 +24,8 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(catalogSyncSchedulerProvider);
 
-    final idioma = ref.watch(idiomaProvider);
+    final idioma = ref.watch(idiomaProvider).asData?.value
+        ?? const Locale('es');
 
     return MaterialApp(
       title: 'Pokédex',
@@ -54,7 +56,8 @@ class PantallaPrincipal extends StatefulWidget {
       _PantallaPrincipalState();
 }
 
-class _PantallaPrincipalState extends State<PantallaPrincipal> {
+class _PantallaPrincipalState
+    extends State<PantallaPrincipal> {
   int _indice = 0;
 
   @override
@@ -68,6 +71,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             const TriviaPantalla()
           else
             const SizedBox.shrink(),
+          const SettingsPantalla(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -86,6 +90,14 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             icon: Icon(Icons.quiz_outlined),
             selectedIcon: Icon(Icons.quiz),
             label: 'Trivia',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: context.tr(
+              'Configuración',
+              'Settings',
+            ),
           ),
         ],
       ),

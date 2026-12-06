@@ -258,9 +258,6 @@ class TriviaHistorialPantalla extends ConsumerWidget {
         ),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
-        actions: const [
-          SelectorIdioma(),
-        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(64),
           child: Padding(

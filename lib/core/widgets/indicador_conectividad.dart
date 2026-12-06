@@ -169,14 +169,14 @@ class IndicadorConectividad extends ConsumerWidget {
 
     switch (connection) {
       case ConnectionStatus.online:
-        return const _IndicatorPresentation(
-          label: 'Online',
+        return _IndicatorPresentation(
+          label: context.tr('Conectado', 'Online'),
           icon: Icons.cloud_done,
         );
 
       case ConnectionStatus.offline:
-        return const _IndicatorPresentation(
-          label: 'Offline',
+        return _IndicatorPresentation(
+          label: context.tr('Desconectado', 'Offline'),
           icon: Icons.cloud_off,
         );
 
