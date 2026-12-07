@@ -10,7 +10,7 @@ import 'trivia_provider.dart';
 class TriviaHistorialPantalla extends ConsumerWidget {
   const TriviaHistorialPantalla({super.key});
 
-  Widget _estadistica(String titulo, int valor) {
+  Widget _estadistica(BuildContext context, String titulo, int valor) {
     return Expanded(
       child: Card(
         child: Padding(
@@ -19,10 +19,10 @@ class TriviaHistorialPantalla extends ConsumerWidget {
             children: [
               Text(
                 '$valor',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.indigo,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -39,6 +39,9 @@ class TriviaHistorialPantalla extends ConsumerWidget {
       LogroTrivia logro,
       ResumenTrivia resumen,
       ) {
+    final colores = Theme.of(context).colorScheme;
+    final oscuro = colores.brightness == Brightness.dark;
+    final colorExito = oscuro ? Colors.green.shade300 : Colors.green.shade800;
     final desbloqueado = logro.desbloqueado(resumen);
 
     final (titulo, descripcion, icono) = switch (logro) {
@@ -95,8 +98,8 @@ class TriviaHistorialPantalla extends ConsumerWidget {
           icono,
           size: 36,
           color: desbloqueado
-              ? Colors.amber
-              : Colors.grey,
+              ? _colorTrofeo(colores)
+              : colores.onSurfaceVariant,
         ),
         title: Text(titulo),
         subtitle: Text(
@@ -107,11 +110,17 @@ class TriviaHistorialPantalla extends ConsumerWidget {
               ? Icons.check_circle
               : Icons.lock_outline,
           color: desbloqueado
-              ? Colors.green
-              : Colors.grey,
+              ? colorExito
+              : colores.onSurfaceVariant,
         ),
       ),
     );
+  }
+
+  Color _colorTrofeo(ColorScheme colores) {
+    return colores.brightness == Brightness.dark
+        ? Colors.amber.shade300
+        : Colors.amber.shade900;
   }
 
   Widget _mostrarResultado(
@@ -143,9 +152,9 @@ class TriviaHistorialPantalla extends ConsumerWidget {
           ),
         ),
         trailing: posicion == 1
-            ? const Icon(
+            ? Icon(
           Icons.emoji_events,
-          color: Colors.amber,
+          color: _colorTrofeo(Theme.of(context).colorScheme),
         )
             : null,
       ),
@@ -169,10 +178,12 @@ class TriviaHistorialPantalla extends ConsumerWidget {
         Row(
           children: [
             _estadistica(
+              context,
               context.tr('Partidas', 'Games'),
               resumen.partidas,
             ),
             _estadistica(
+              context,
               context.tr('Récord', 'High score'),
               resumen.mejorPuntuacion,
             ),
@@ -256,8 +267,6 @@ class TriviaHistorialPantalla extends ConsumerWidget {
             'Ranking and achievements',
           ),
         ),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(
             MediaQuery.textScalerOf(context).scale(76),

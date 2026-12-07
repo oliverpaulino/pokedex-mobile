@@ -21,8 +21,6 @@ class FavoritosPantalla extends ConsumerWidget {
         title: Text(
           context.tr('Favoritos', 'Favorites'),
         ),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(
             MediaQuery.textScalerOf(context).scale(76),
@@ -68,10 +66,10 @@ class FavoritosPantalla extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.favorite_border,
                       size: 72,
-                      color: Colors.grey,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(height: 16),
                     Text(

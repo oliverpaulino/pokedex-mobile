@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:pokedex/features/favorites/presentation/favoritos_pantalla.dart';
+import 'package:dynamic_color/dynamic_color.dart';
 
 import 'app/providers.dart';
 import 'core/localization/idioma.dart';
+import 'core/theme/app_theme.dart';
+import 'features/favorites/presentation/favoritos_pantalla.dart';
 import 'features/pokemon/presentation/catalogo_pantalla.dart';
 import 'features/trivia/presentation/trivia_pantalla.dart';
 import 'features/settings/presentation/settings_pantalla.dart';
@@ -28,23 +30,32 @@ class MyApp extends ConsumerWidget {
     final idioma = ref.watch(idiomaProvider).asData?.value
         ?? const Locale('es');
 
-    return MaterialApp(
-      title: 'Pokédex',
-      debugShowCheckedModeBanner: false,
-      locale: idioma,
-      supportedLocales: const [
-        Locale('es'),
-        Locale('en'),
-      ],
-      localizationsDelegates:
-      GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.red,
-        ),
-        useMaterial3: true,
-      ),
-      home: const PantallaPrincipal(),
+    final tema = ref.watch(temaProvider).asData?.value ?? ThemeMode.system;
+
+    final colorDinamico =
+        ref.watch(colorDinamicoProvider).asData?.value ?? true;
+
+    return DynamicColorBuilder(
+      builder: (lightDynamic, darkDynamic) {
+        return MaterialApp(
+          title: 'Pokédex',
+          debugShowCheckedModeBanner: false,
+          locale: idioma,
+          supportedLocales: const [
+            Locale('es'),
+            Locale('en'),
+          ],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.light(
+            dynamicScheme: colorDinamico ? lightDynamic : null,
+          ),
+          darkTheme: AppTheme.dark(
+            dynamicScheme: colorDinamico ? darkDynamic : null,
+          ),
+          themeMode: tema,
+          home: const PantallaPrincipal(),
+        );
+      },
     );
   }
 }

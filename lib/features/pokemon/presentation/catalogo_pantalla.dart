@@ -414,8 +414,6 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pokédex'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
         actions: [
           IconButton(
             tooltip: context.tr(

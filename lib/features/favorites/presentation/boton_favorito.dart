@@ -22,6 +22,7 @@ class BotonFavorito extends ConsumerWidget {
         favoritos.asData?.value.contains(pokemonId) ?? false;
 
     return IconButton(
+      isSelected: esFavorito,
       tooltip: esFavorito
           ? context.tr('Quitar de favoritos', 'Remove from favorites')
           : context.tr('Agregar a favoritos', 'Add to favorites'),
@@ -38,7 +39,6 @@ class BotonFavorito extends ConsumerWidget {
               ? Icons.favorite
               : Icons.favorite_border,
           key: ValueKey(esFavorito),
-          color: esFavorito ? Colors.red : null,
         ),
       ),
       onPressed: favoritos.asData == null
