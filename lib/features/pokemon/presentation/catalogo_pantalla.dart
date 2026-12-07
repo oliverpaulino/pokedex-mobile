@@ -289,7 +289,7 @@ class _CatalogoPantallaState extends ConsumerState<CatalogoPantalla> {
                     },
                   ),
 
-                if (!sinInternet)
+                if (!sinInternet && load.status != CatalogLoadStatus.failed)
                   ElevatedButton.icon(
                     icon: const Icon(Icons.refresh),
                     label: Text(
