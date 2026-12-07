@@ -14,6 +14,10 @@ class IndicadorConectividad extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colores = Theme.of(context).colorScheme;
+    final colorTexto =
+        AppBarTheme.of(context).foregroundColor ?? colores.onPrimary;
+
     final connection = ref.watch(connectionStatusProvider);
     final loadAsync = ref.watch(catalogLoadStatusProvider);
     final simulateOutage = ref.watch(graphqlUnavailabilityProvider);
@@ -63,7 +67,7 @@ class IndicadorConectividad extends ConsumerWidget {
               Icon(
                 presentation.icon,
                 size: 18,
-                color: Colors.white,
+                color: colorTexto,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -73,8 +77,8 @@ class IndicadorConectividad extends ConsumerWidget {
                   children: [
                     Text(
                       presentation.label,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colorTexto,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -84,8 +88,8 @@ class IndicadorConectividad extends ConsumerWidget {
                           '$retrySuffix',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colorTexto,
                         fontSize: 12,
                       ),
                     ),
@@ -98,7 +102,7 @@ class IndicadorConectividad extends ConsumerWidget {
                     ref.read(catalogLoaderProvider).load();
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
+                    foregroundColor: colorTexto,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                     ),
@@ -124,9 +128,9 @@ class IndicadorConectividad extends ConsumerWidget {
                   isSelected: simulateOutage,
                   icon: const Icon(Icons.bug_report_outlined),
                   selectedIcon: const Icon(Icons.bug_report),
-                  color: simulateOutage
-                      ? Colors.amber
-                      : Colors.white,
+                  style: IconButton.styleFrom(
+                    foregroundColor: colorTexto,
+                  ),
                   onPressed: () {
                     ref
                         .read(
@@ -141,10 +145,10 @@ class IndicadorConectividad extends ConsumerWidget {
           SizedBox(
             height: 3,
             child: showProgress
-                ? const LinearProgressIndicator(
+                ? LinearProgressIndicator(
               minHeight: 3,
-              color: Colors.white,
-              backgroundColor: Colors.white24,
+              color: colorTexto,
+              backgroundColor: colorTexto.withValues(alpha: 0.24),
             )
                 : null,
           ),

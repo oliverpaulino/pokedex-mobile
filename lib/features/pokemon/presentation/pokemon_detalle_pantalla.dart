@@ -137,10 +137,10 @@ class _PokemonDetallePantallaState
   }
 
   Widget _placeholder() {
-    return const Icon(
+    return Icon(
       Icons.catching_pokemon,
       size: 100,
-      color: Colors.grey,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 
@@ -469,8 +469,6 @@ class _PokemonDetallePantallaState
         title: Text(
           context.tr('Detalle Pokémon', 'Pokémon Details'),
         ),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
 
         actions: [
           if (widget.pokemonLocal != null ||

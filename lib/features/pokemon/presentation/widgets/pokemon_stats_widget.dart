@@ -52,7 +52,9 @@ class PokemonStatsWidget extends StatelessWidget {
     );
   }
 
-  Widget _barra(BuildContext context, String nombre, int valor, Color color) {
+  Widget _barra(BuildContext context, String nombre, int valor, MaterialColor paleta) {
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final color = oscuro ? paleta.shade300 : paleta.shade900;
     final progreso = (valor / 255).clamp(0.0, 1.0);
     final porcentaje = progreso * 100;
 

@@ -248,6 +248,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   }
 
   Widget _mostrarInicio() {
+    final colores = Theme.of(context).colorScheme;
     final mensaje = _mensajeInicio();
 
     const cantidad = PartidaTrivia.cantidadPreguntas;
@@ -260,10 +261,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.quiz_outlined,
               size: 72,
-              color: Colors.indigo,
+              color: colores.primary,
             ),
             const SizedBox(height: 20),
             Text(
@@ -371,6 +372,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   }
 
   Widget _mostrarPregunta(PartidaTrivia partida) {
+    final colores = Theme.of(context).colorScheme;
+    final colorExito = colores.brightness == Brightness.dark
+        ? Colors.green.shade300
+        : Colors.green.shade800;
     final pregunta = partida.preguntaActual;
     final respuesta = partida.respuestaActual;
     final respondida = partida.respondida;
@@ -437,8 +442,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         LinearProgressIndicator(
           value: _segundos / PartidaTrivia.segundosPorPregunta,
           color: _segundos <= 5
-              ? Colors.red
-              : Colors.indigo,
+              ? colores.error
+              : colores.primary,
         ),
         const SizedBox(height: 24),
         Text(
@@ -463,7 +468,7 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               key: ValueKey(pregunta.pokemonId),
               fit: BoxFit.contain,
               cacheWidth: 256,
-              color: respondida ? null : Colors.black,
+              color: respondida ? null : colores.onSurface,
               colorBlendMode: BlendMode.srcIn,
               semanticLabel: respondida
                   ? pregunta.nombre
@@ -516,8 +521,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: respuesta!.correcta
-                  ? Colors.green
-                  : Colors.red,
+                  ? colorExito
+                  : colores.error,
             ),
           ),
           const SizedBox(height: 12),
@@ -554,6 +559,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
   }
 
   Widget _mostrarResultado(PartidaTrivia partida) {
+    final colores = Theme.of(context).colorScheme;
+    final oscuro = colores.brightness == Brightness.dark;
+    final colorExito = oscuro ? Colors.green.shade300 : Colors.green.shade800;
+    final colorTrofeo = oscuro ? Colors.amber.shade300 : Colors.amber.shade900;
     const cantidad = PartidaTrivia.cantidadPreguntas;
 
     return Center(
@@ -562,10 +571,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.emoji_events_outlined,
               size: 80,
-              color: Colors.amber,
+              color: colorTrofeo,
             ),
             const SizedBox(height: 20),
             Text(
@@ -585,10 +594,10 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
                 '${partida.puntuacion} puntos',
                 '${partida.puntuacion} points',
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
-                color: Colors.indigo,
+                color: colores.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -614,9 +623,9 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle,
-                    color: Colors.green,
+                    color: colorExito,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -634,8 +643,8 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
                   'Unable to save the game.',
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.red,
+                style: TextStyle(
+                  color: colores.error,
                 ),
               ),
               TextButton(
@@ -707,8 +716,6 @@ class _TriviaPantallaState extends ConsumerState<TriviaPantalla> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Trivia'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
         actions: [
           IconButton(
             tooltip: context.tr(

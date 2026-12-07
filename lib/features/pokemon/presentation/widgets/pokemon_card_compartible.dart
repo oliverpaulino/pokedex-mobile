@@ -135,12 +135,16 @@ class _PokemonCardCompartibleState extends State<PokemonCardCompartible> {
   Widget _estadistica(
     String nombre,
     int valor,
-    Color color,
+    MaterialColor paleta,
   ) {
+    final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
+    final color = oscuro ? paleta.shade300 : paleta.shade900;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: tema.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -148,7 +152,7 @@ class _PokemonCardCompartibleState extends State<PokemonCardCompartible> {
         children: [
           Text(
             nombre,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: tema.textTheme.bodySmall,
           ),
           const SizedBox(height: 4),
           Text(
@@ -188,7 +192,7 @@ class _PokemonCardCompartibleState extends State<PokemonCardCompartible> {
       (
         nombre: context.tr('Defensa', 'Defense'),
         valor: stats.defense,
-        color: Colors.amber.shade800,
+        color: Colors.amber,
       ),
       (
         nombre: context.tr('Ataque especial', 'Sp. Attack'),
