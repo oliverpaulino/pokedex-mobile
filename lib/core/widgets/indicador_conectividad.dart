@@ -96,24 +96,6 @@ class IndicadorConectividad extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (load.status == CatalogLoadStatus.failed)
-                TextButton(
-                  onPressed: () {
-                    ref.read(catalogLoaderProvider).load();
-                  },
-                  style: TextButton.styleFrom(
-                    foregroundColor: colorTexto,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                    ),
-                    minimumSize: const Size(48, 48),
-                    tapTargetSize:
-                    MaterialTapTargetSize.padded,
-                  ),
-                  child: Text(
-                    context.tr('Reintentar', 'Retry'),
-                  ),
-                ),
               if (kDebugMode)
                 IconButton(
                   tooltip: simulateOutage
